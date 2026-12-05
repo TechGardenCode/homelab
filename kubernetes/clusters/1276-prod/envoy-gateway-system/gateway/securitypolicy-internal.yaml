@@ -15,6 +15,8 @@ spec:
       - "https://*.techgarden.gg"
       - "https://kian.coffee"
       - "https://*.kian.coffee"
+      - "https://lfd.gg"
+      - "https://*.lfd.gg"
     allowMethods:
       - GET
       - POST
