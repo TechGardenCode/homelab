@@ -6,6 +6,7 @@ resources:
   - gateway-public.yaml
   - certificate-internal-step.yaml
   - certificate-coffee.yaml
+  - certificate-lfd.yaml
   - certificate-kian.yaml
   - certificate-public.yaml
   - clienttrafficpolicy-public.yaml
