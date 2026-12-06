@@ -68,4 +68,4 @@ Then investigate the forward fix in a follow-up PR.
 ## Related
 
 - Parent repo skill: `.claude/skills/investigate-stuck-rollout/SKILL.md` in `kian.sh` (automates this diagnosis in a context-isolated agent).
-- LGTM stack: Loki for app logs, Prometheus for resource pressure.
+- Overwatch: pod logs and resource metrics for the app.

@@ -71,7 +71,7 @@ A new application needs to run on one or more clusters. The app either:
 
 - ArgoCD UI shows the new Application as `Synced + Healthy`.
 - `kubectl -n <namespace> get all` on the target cluster shows the expected pods.
-- Observability (Alloy) picks up new pods automatically via pod discovery.
+- Observability (the OpenTelemetry node agent) picks up new pods automatically.
 
 ## Gotchas
 

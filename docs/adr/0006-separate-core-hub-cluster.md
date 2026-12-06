@@ -33,3 +33,7 @@ Run **`1276-core` as a dedicated hub cluster**. It hosts:
 
 **Rejected alternative:**
 - Single cluster: ruled out by the workload-cluster-failure scenario.
+
+## Update 2026-12-06
+
+GlitchTip and OpenPanel have been removed, along with the rest of the Grafana-based observability stack. Telemetry now flows through OpenTelemetry collectors into ClickHouse, with Overwatch as the UI. The decision above is unchanged.

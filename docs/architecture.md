@@ -10,7 +10,7 @@ flowchart TB
     direction LR
     ARGO[ArgoCD]
     PKI[step-ca]
-    OBS[GlitchTip<br/>OpenPanel]
+    OBS[Overwatch]
     ETC[cluster-ops<br/>etcd-backup]
   end
 
@@ -122,25 +122,23 @@ Dev DB hostnames follow `db.<app>.dev.<domain>` with per-DB MetalLB LB services 
 ```mermaid
 flowchart LR
   subgraph clusters["All clusters"]
-    ALLOY[Alloy agent]
+    AGENT[OTel agent<br/>per node]
+    COLL[OTel collector<br/>per cluster]
     KSM[kube-state-metrics]
   end
 
-  LGTM[(LGTM VM<br/>Prometheus + Loki + Tempo)]
+  GW[OTLP gateway]
+  CH[(ClickHouse VM)]
+  OW[Overwatch<br/>UI + API]
 
-  ALLOY -->|metrics + logs + traces| LGTM
-  KSM --> ALLOY
-
-  subgraph errors_analytics
-    GT[GlitchTip]
-    OP[OpenPanel]
-  end
-
-  APP[Apps] -->|Sentry SDK| GT
-  APP -->|analytics SDK| OP
+  AGENT -->|logs + metrics| GW
+  KSM --> COLL
+  COLL -->|metrics + logs| GW
+  GW --> CH
+  OW --> CH
 ```
 
-LGTM stack runs on a separate VM (outside K8s) to keep monitoring independent of cluster failures. GlitchTip and OpenPanel run on `1276-core` with CNPG-backed storage.
+Collectors on every cluster and host ship metrics and logs over OTLP to a gateway in front of ClickHouse, which runs on a VM outside K8s to keep monitoring independent of cluster failures. Overwatch (on `1276-core`, with a dev copy on `1276-dev`) is the UI. Traces are not collected, there is no client error tracking or product analytics, and alerting currently runs only on the dev Overwatch.
 
 ## Identity
 
