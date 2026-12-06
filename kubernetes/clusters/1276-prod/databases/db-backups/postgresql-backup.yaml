@@ -6,10 +6,9 @@
 # corruption a snapshot would have preserved). Keeping both is the point — this is
 # not duplication to tidy away.
 #
-# Failure signalling: a failed Job here is already covered estate-wide by the
-# existing `k8s-job-failed` Grafana rule (kubernetes-pod-health group), so no
-# second alert is defined for this path. The cnpg snapshot path is NOT covered by
-# that rule — snapshots are not Jobs — and is handled by `cnpg-backup-stale`.
+# Failure signalling: nothing alerts on a failed Job here today (no Overwatch
+# rule covers failed Jobs). The cnpg snapshot path is separate — snapshots are
+# not Jobs — and is handled by the Overwatch `CNPG Backup Stale` rule.
 apiVersion: batch/v1
 kind: CronJob
 metadata:

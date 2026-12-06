@@ -1,6 +1,6 @@
 # otel-cluster: one per cluster. K8s events + the in-cluster Prometheus
-# endpoints. Scrape jobs and target labels match the Alloy config
-# (shared/monitoring/alloy) so ported alert rules keep their labels.
+# endpoints. Scrape jobs and target labels are kept stable so alert
+# rules keep matching their labels.
 mode: deployment
 replicaCount: 1
 
@@ -110,7 +110,7 @@ config:
               - { source_labels: [__meta_kubernetes_namespace], target_label: namespace }
               - { source_labels: [__meta_kubernetes_pod_name], target_label: pod }
 
-          # New in Overwatch (unscraped under Alloy) ─────────────────────────
+          # New in Overwatch (not scraped before) ─────────────────────────
           - job_name: kian-coffee-blog
             scrape_interval: 30s
             scrape_timeout: 10s
