@@ -4,6 +4,9 @@ kind: Cluster
 metadata:
   name: hausparty-db
   namespace: hausparty
+  annotations:
+    # hausparty is switched off (unused); revert this commit to bring it back: CNPG deletes the pods and keeps the PVCs
+    cnpg.io/hibernation: "on"
 spec:
   instances: 1
 
