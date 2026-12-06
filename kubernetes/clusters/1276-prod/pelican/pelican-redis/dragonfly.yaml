@@ -24,6 +24,6 @@ spec:
       memory: 128Mi
     limits:
       memory: 512Mi
-  # Disabled so Alloy (monitoring ns) can scrape the admin port; operator's
+  # Disabled so the OTel cluster collector (monitoring ns) can scrape the admin port; operator's
   # default policy only allows controller-manager + peer Dragonfly pods.
   networkPolicyEnabled: false
