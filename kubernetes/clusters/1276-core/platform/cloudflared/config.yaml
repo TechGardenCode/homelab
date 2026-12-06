@@ -11,7 +11,7 @@ ingress:
       caPool: /etc/cloudflared/ca/ca.crt
 
   # Core-hosted *.techgarden.gg services → eg-public gateway (LE cert verified)
-  # Covers glitchtip.techgarden.gg, openpanel.techgarden.gg, and future services.
+  # Wildcard, so a new core-hosted service needs no edit here.
   # Same pattern as prod: connect to MetalLB IP, verify LE cert with originServerName.
   - hostname: "*.techgarden.gg"
     service: https://10.0.61.3:443
