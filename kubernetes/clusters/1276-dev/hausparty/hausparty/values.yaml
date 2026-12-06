@@ -20,8 +20,10 @@ resources:
     memory: 128Mi
   limits:
     memory: 256Mi
+# hausparty is switched off (unused); revert this commit to bring it back
+replicas: 0
 autoscaling:
-  enabled: true
+  enabled: false
   minReplicas: 2
   maxReplicas: 5
   targetCPUUtilizationPercentage: 70
