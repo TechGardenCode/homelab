@@ -6,9 +6,8 @@
 # corruption a snapshot would have preserved). Keeping both is the point — this is
 # not duplication to tidy away.
 #
-# Failure signalling: nothing alerts on a failed Job here today (no Overwatch
-# rule covers failed Jobs). The cnpg snapshot path is separate — snapshots are
-# not Jobs — and is handled by the Overwatch `CNPG Backup Stale` rule.
+# The cnpg snapshot path is separate: snapshots are not Jobs, and the Overwatch
+# `CNPG Backup Stale` rule covers them.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
