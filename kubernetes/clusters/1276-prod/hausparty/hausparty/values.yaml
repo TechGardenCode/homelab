@@ -47,11 +47,6 @@ envs:
   # secretEnv emitted before this env by the generic-service chart, so
   # k8s env-var interpolation expands $(REDIS_PASSWORD) at pod start.
   - REDIS_URL: "redis://default:$(REDIS_PASSWORD)@hausparty-redis.hausparty.svc.cluster.local:6379"
-  # Client-side observability (core cluster shared infra). DSN + client
-  # ID are per-cluster — prod points at GlitchTip project 3 and the prod
-  # OpenPanel project, sourced from BWS via ExternalSecret. API URL is
-  # shared across clusters (same self-hosted OpenPanel host).
-  - NEXT_PUBLIC_OPENPANEL_API_URL: "https://openpanel.techgarden.gg/api"
 secretEnvs:
   - AUTH_KEYCLOAK_SECRET: "keycloak-client-secret"
   - AUTH_SECRET: "auth-secret"
@@ -59,8 +54,6 @@ secretEnvs:
   - ADMIN_API_KEY: "admin-api-key"
   - EDMTRAIN_API_KEY: "edmtrain-api-key"
   - REDIS_PASSWORD: "redis-password"
-  - NEXT_PUBLIC_SENTRY_DSN: "sentry-dsn"
-  - NEXT_PUBLIC_OPENPANEL_CLIENT_ID: "openpanel-client-id"
 httpRoute:
   enabled: true
   hostname: hausparty.techgarden.gg

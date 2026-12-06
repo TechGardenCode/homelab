@@ -8,21 +8,11 @@ service:
   type: ClusterIP
 health:
   path: /health
-# Telemetry: browser SDK config is rendered into /runtime-config.js by the
-# Node SSR server (src/server.ts) from these env vars; same path nginx used
-# to serve. APP_ENV is deploy-driven so the same image can serve dev/prod
-# with different labels; client ID + DSN come from the `kian-coffee` Secret
-# (ExternalSecret from BWS). GlitchTip project `kian-coffee-dev`; OpenPanel
-# project `kian-coffee-dev`.
 envs:
-  - APP_ENV: "dev"
   # SSR fetches the blog API in-cluster — Node fetch can't resolve relative
   # URLs, so the SSR config injects this absolute base. Browser code uses
   # an empty string and rides same-origin path-routing through the gateway.
   - BLOG_API_BASE: "http://kian-coffee-blog.kian-coffee.svc.cluster.local:8080"
-secretEnvs:
-  - OPENPANEL_CLIENT_ID: "openpanel-client-id"
-  - GLITCHTIP_DSN: "glitchtip-dsn"
 # Exposure: Tier 1 (Internal only)
 httpRoute:
   enabled: true
