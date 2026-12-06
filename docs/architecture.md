@@ -138,7 +138,7 @@ flowchart LR
   OW --> CH
 ```
 
-Collectors on every cluster and host ship metrics and logs over OTLP to a gateway in front of ClickHouse, which runs on a VM outside K8s to keep monitoring independent of cluster failures. Overwatch (on `1276-core`, with a dev copy on `1276-dev`) is the UI. Traces are not collected, there is no client error tracking or product analytics, and alerting currently runs only on the dev Overwatch.
+Collectors on every cluster and host ship metrics and logs over OTLP to a gateway in front of ClickHouse, which runs on a VM outside K8s to keep monitoring independent of cluster failures. Overwatch (on `1276-core`, with a dev copy on `1276-dev`) is the UI. Traces are not collected.
 
 ## Identity
 

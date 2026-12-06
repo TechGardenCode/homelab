@@ -83,7 +83,7 @@ All three clusters are Talos. The `shared/` tree is applied to dev + prod via ea
 | ---------------------------- | ----------------------------------------- |
 | OpenTelemetry collectors     | Per-node agent (pod logs, kubelet metrics) + per-cluster collector (scrapes, k8s events); no traces |
 | ClickHouse                   | Telemetry store on a VM outside K8s, behind an OTLP gateway |
-| Overwatch                    | Telemetry UI/API (`1276-core`, dev copy on `1276-dev`); alerting runs on the dev copy only |
+| Overwatch                    | Telemetry UI/API (`1276-core`, dev copy on `1276-dev`) |
 | kube-state-metrics           | Cluster-state metrics, scraped by the cluster collector |
 
 ### Identity
