@@ -27,6 +27,16 @@ projects:
     clusterResourceWhitelist:
       - group: "*"
         kind: "*"
+  1501-prod:
+    namespace: argocd
+    sourceRepos:
+      - https://github.com/techgardencode/homelab.git
+    destinations:
+      - name: 1501-prod
+        namespace: "*"
+    clusterResourceWhitelist:
+      - group: "*"
+        kind: "*"
 
 applicationsets:
   1276-dev:
@@ -133,6 +143,46 @@ applicationsets:
                 string: "{{path[3]}}"
         destination:
           name: "1276-prod"
+          namespace: "{{path[3]}}"
+        syncPolicy:
+          automated:
+            selfHeal: true
+            prune: true
+          syncOptions:
+            - ApplyOutOfSyncOnly=true
+            - ServerSideApply=true
+  # The second production site, reached over the site-to-site VPN.
+  1501-prod:
+    name: 1501-prod
+    namespace: argocd
+    generators:
+      - git:
+          repoURL: https://github.com/techgardencode/homelab.git
+          revision: main
+          directories:
+            - path: "kubernetes/clusters/shared/**/*"
+            # Hardcoded to 1276's NAS.
+            - path: "kubernetes/clusters/shared/storage/nas-recovery"
+              exclude: true
+            - path: "kubernetes/clusters/1501-prod/**/*"
+    template:
+      metadata:
+        name: "1501-prod.{{path[3]}}.{{path.basenameNormalized}}"
+        annotations:
+          argocd.argoproj.io/manifest-generate-paths: ".;/helm-charts;/kubernetes/bases"
+      spec:
+        project: "1501-prod"
+        source:
+          repoURL: https://github.com/techgardencode/homelab.git
+          targetRevision: main
+          path: "{{path}}"
+          plugin:
+            name: kustomize-helm
+            parameters:
+              - name: NAMESPACE
+                string: "{{path[3]}}"
+        destination:
+          name: "1501-prod"
           namespace: "{{path[3]}}"
         syncPolicy:
           automated:
