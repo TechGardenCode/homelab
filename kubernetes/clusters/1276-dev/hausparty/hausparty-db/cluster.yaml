@@ -33,7 +33,7 @@ spec:
       log_min_duration_statement: "500" # log queries slower than 500ms
 
   storage:
-    size: 5Gi
+    size: 8Gi # was 5Gi and full; CNPG only hibernates a healthy cluster
     storageClass: freenas-iscsi-ssd-csi
 
   bootstrap:
