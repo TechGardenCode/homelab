@@ -27,6 +27,8 @@ apps:
         env: dev
       - path: kubernetes/clusters/1276-prod/wiki/wiki/values.yaml
         env: prod
+      - path: kubernetes/clusters/1501-prod/wiki/wiki/values.yaml
+        env: prod
 
   kian-coffee:
     repo: TechGardenCode/kian.coffee
@@ -34,6 +36,8 @@ apps:
       - path: kubernetes/clusters/1276-dev/kian-coffee/kian-coffee/values.yaml
         env: dev
       - path: kubernetes/clusters/1276-prod/kian-coffee/kian-coffee/values.yaml
+        env: prod
+      - path: kubernetes/clusters/1501-prod/kian-coffee/kian-coffee/values.yaml
         env: prod
 
   kian-coffee-blog:
@@ -72,10 +76,14 @@ apps:
     paths:
       - path: kubernetes/clusters/1276-prod/lizard/www/values.yaml
         env: prod
+      - path: kubernetes/clusters/1501-prod/lizard/www/values.yaml
+        env: prod
 
   garibaldo-www:
     repo: TechGardenCode/garibaldo
     prod: auto
     paths:
       - path: kubernetes/clusters/1276-prod/garibaldo/www/values.yaml
+        env: prod
+      - path: kubernetes/clusters/1501-prod/garibaldo/www/values.yaml
         env: prod
