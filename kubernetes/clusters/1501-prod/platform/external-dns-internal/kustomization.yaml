@@ -9,7 +9,7 @@ resources:
 helmCharts:
   - repo: https://kubernetes-sigs.github.io/external-dns
     name: external-dns
-    version: 1.23.0
+    version: 1.24.0
     releaseName: external-dns-internal
     namespace: platform
     includeCRDs: true
