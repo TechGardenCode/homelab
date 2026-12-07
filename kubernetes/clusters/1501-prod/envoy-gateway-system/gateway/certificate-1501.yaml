@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: eg-tls-1501
+  namespace: envoy-gateway-system
+spec:
+  secretName: eg-tls-1501
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+  dnsNames:
+    - "*.1501.kian.sh"
