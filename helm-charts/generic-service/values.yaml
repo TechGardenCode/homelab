@@ -172,7 +172,7 @@ database:
   postgresql:
     image:
       repository: postgres
-      tag: "18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42"
+      tag: "19.0@sha256:ffa9a6909478743bc0d0ad74a0540bba05b2986730665aa4ad8b092ec0422553"
     backup:
       schedule: "0 4 * * *"
       image:
