@@ -11,3 +11,9 @@ configMapGenerator:
     literals:
       - K8S_CLUSTER_NAME=1276-dev
       - DEPLOYMENT_ENVIRONMENT=dev
+
+# Dev tries the new collector first. Remove once the base's values-common.yaml
+# has this version.
+images:
+  - name: otel/opentelemetry-collector-contrib
+    newTag: 0.167.0
