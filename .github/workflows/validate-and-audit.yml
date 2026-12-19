@@ -114,9 +114,26 @@ jobs:
       - name: Writer self-check
         run: bash ci/writer_test.sh
 
+  site-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install kustomize
+        uses: imranismail/setup-kustomize@53f941b41dca13ed61874bbc6b4b6e1562877530 # v3.0.0
+
+      - name: Install helm
+        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+
+      - name: Self-check
+        run: python3 ci/site_check_test.py
+
+      - name: Nothing at 1501 depends on 1276
+        run: python3 ci/site_check.py
+
   alert-on-failure:
     runs-on: ubuntu-latest
-    needs: [kustomize-build, shared-build, helm-template]
+    needs: [kustomize-build, shared-build, helm-template, site-dependencies]
     if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
