@@ -12,7 +12,7 @@
   "offlineSessionMaxLifespanEnabled": true,
   "offlineSessionMaxLifespan": 5184000,
   "registrationAllowed": false,
-  "resetPasswordAllowed": true,
+  "resetPasswordAllowed": false,
   "verifyEmail": true,
   "bruteForceProtected": true,
   "failureFactor": 5,

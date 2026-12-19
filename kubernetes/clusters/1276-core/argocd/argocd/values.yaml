@@ -171,6 +171,9 @@ controller:
 
 global:
   domain: argocd.techgarden.gg
+  # The chart still defaults to v3.5.5. Remove once a chart at v3.5.13 or later is in use.
+  image:
+    tag: v3.5.13
 
 server:
   replicas: 2

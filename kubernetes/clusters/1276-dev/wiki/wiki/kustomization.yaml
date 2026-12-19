@@ -10,3 +10,12 @@ helmCharts:
     releaseName: wiki
     valuesFile: values.yaml
     namespace: wiki
+patches:
+  # A second way in. wiki.dev.kian.sh stays the address.
+  - target:
+      kind: HTTPRoute
+      name: wiki
+    patch: |
+      - op: add
+        path: /spec/hostnames/-
+        value: wiki.dev.1276.kian.sh

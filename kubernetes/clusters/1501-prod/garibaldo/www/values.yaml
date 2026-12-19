@@ -1,0 +1,21 @@
+image:
+  repository: "ghcr.io/techgardencode/garibaldo"
+  tag: "16c7113e4ea3211d10d435b69ac48644e72eff70"
+ports:
+  - name: main
+    containerPort: 80
+service:
+  type: ClusterIP
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+# Exposure: Public via netcup VPS edge proxy, when 1276 is down.
+httpRoute:
+  enabled: true
+  hostname: garibaldo.techgarden.gg
+gateway:
+  public:
+    enabled: true
