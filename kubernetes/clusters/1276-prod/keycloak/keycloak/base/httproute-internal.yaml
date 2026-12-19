@@ -6,8 +6,8 @@ metadata:
   namespace: keycloak
   annotations:
     dns.kian.sh/provider: internal
-    external-dns.alpha.kubernetes.io/hostname: sso.techgarden.gg
-    external-dns.alpha.kubernetes.io/ingress-hostname-source: annotation-only
+    external-dns.kubernetes.io/hostname: sso.techgarden.gg
+    external-dns.kubernetes.io/ingress-hostname-source: annotation-only
 spec:
   parentRefs:
     - name: eg-internal
