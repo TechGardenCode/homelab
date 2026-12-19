@@ -39,7 +39,7 @@ metadata:
     # carrying this provider annotation (--annotation-filter). Without it the
     # A record for garage.kian.sh is never published. Mirrors pelican-internal.
     dns.kian.sh/provider: internal
-    external-dns.alpha.kubernetes.io/hostname: garage.kian.sh
+    external-dns.kubernetes.io/hostname: garage.kian.sh
 spec:
   type: LoadBalancer         # MetalLB IP, reachable from VLAN 80 wings hosts
   selector: { app.kubernetes.io/name: garage }

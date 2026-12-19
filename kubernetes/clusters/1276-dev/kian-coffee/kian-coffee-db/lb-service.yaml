@@ -16,7 +16,7 @@ metadata:
   namespace: kian-coffee
   annotations:
     dns.kian.sh/provider: internal
-    external-dns.alpha.kubernetes.io/hostname: db.kian-coffee.dev.kian.coffee
+    external-dns.kubernetes.io/hostname: db.kian-coffee.dev.kian.coffee
 spec:
   type: LoadBalancer
   ports:
