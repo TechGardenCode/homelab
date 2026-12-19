@@ -5,7 +5,7 @@ metadata:
   annotations:
     metallb.io/loadBalancerIPs: "10.0.61.141"
     dns.kian.sh/provider: internal
-    external-dns.alpha.kubernetes.io/hostname: db.keycloak.dev.techgarden.gg
+    external-dns.kubernetes.io/hostname: db.keycloak.dev.techgarden.gg
 spec:
   type: LoadBalancer
   ports:
