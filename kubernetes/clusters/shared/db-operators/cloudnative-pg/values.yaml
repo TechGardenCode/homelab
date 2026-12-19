@@ -1,0 +1,13 @@
+# Two pods on two nodes, so that losing a node never takes the operator with it:
+# without it no database switches to its other copy.
+
+replicaCount: 2
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: DoNotSchedule
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: cloudnative-pg
+    matchLabelKeys:
+      - pod-template-hash
