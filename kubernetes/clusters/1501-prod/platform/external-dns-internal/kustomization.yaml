@@ -1,0 +1,16 @@
+# Not built on bases/external-dns-internal: that base writes to 1276's DNS, and
+# Helm values from a base can't be overridden here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - externalsecret.yaml
+
+helmCharts:
+  - repo: https://kubernetes-sigs.github.io/external-dns
+    name: external-dns
+    version: 1.23.0
+    releaseName: external-dns-internal
+    namespace: platform
+    includeCRDs: true
+    valuesFile: values.yaml

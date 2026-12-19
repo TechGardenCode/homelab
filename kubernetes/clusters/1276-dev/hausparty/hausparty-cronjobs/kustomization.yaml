@@ -9,3 +9,12 @@ resources:
   - submission-drain-cronjob.yaml
   - sweep-stuck-runs-cronjob.yaml
   - scan-merge-candidates-cronjob.yaml
+
+# hausparty is switched off (unused); revert this commit to bring it back
+patches:
+  - target:
+      kind: CronJob
+    patch: |-
+      - op: add
+        path: /spec/suspend
+        value: true

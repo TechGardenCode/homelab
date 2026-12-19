@@ -49,7 +49,7 @@ flowchart LR
 | `1276-dev`   | Dev workloads. First stop for every app change.                       |
 | `1276-prod`  | Primary production. Receives image tags via promotion PR after dev verifies. |
 
-All three clusters are Talos. The `shared/` tree is applied to dev + prod via each ApplicationSet's git generator — cross-cutting operators (cert-manager, external-secrets, CNPG, Dragonfly, kube-state-metrics, Alloy, democratic-csi) live there once, not per-cluster.
+All three clusters are Talos. The `shared/` tree is applied to dev + prod via each ApplicationSet's git generator — cross-cutting operators (cert-manager, external-secrets, CNPG, Dragonfly, kube-state-metrics, democratic-csi) live there once, not per-cluster.
 
 ---
 
@@ -72,7 +72,7 @@ All three clusters are Talos. The `shared/` tree is applied to dev + prod via ea
 
 | Operator       | Purpose                                        |
 | -------------- | ---------------------------------------------- |
-| CloudNativePG  | Postgres (hausparty, techgarden, keycloak, observability stacks) |
+| CloudNativePG  | Postgres (hausparty, techgarden, keycloak, Overwatch) |
 | Dragonfly      | Redis-compatible KV (cache, rate-limits)       |
 | MySQL Operator | MariaDB for Pelican                            |
 | MongoDB        | Operator for future apps                       |
@@ -81,11 +81,10 @@ All three clusters are Talos. The `shared/` tree is applied to dev + prod via ea
 
 | Component                    | Role                                      |
 | ---------------------------- | ----------------------------------------- |
-| Alloy                        | Metrics + logs + traces collection        |
-| Prometheus / Loki / Tempo    | LGTM sinks (hosted on separate VM)        |
-| kube-state-metrics           | Cluster-state metrics                     |
-| GlitchTip                    | Self-hosted Sentry-compatible error tracking |
-| OpenPanel                    | Self-hosted product analytics             |
+| OpenTelemetry collectors     | Per-node agent (pod logs, kubelet metrics) + per-cluster collector (scrapes, k8s events); no traces |
+| ClickHouse                   | Telemetry store on a VM outside K8s, behind an OTLP gateway |
+| Overwatch                    | Telemetry UI/API (`1276-core`, dev copy on `1276-dev`) |
+| kube-state-metrics           | Cluster-state metrics, scraped by the cluster collector |
 
 ### Identity
 

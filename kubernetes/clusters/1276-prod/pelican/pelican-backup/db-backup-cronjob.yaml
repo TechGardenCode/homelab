@@ -1,0 +1,62 @@
+---
+# The panel's database only, not the game worlds.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pelican-db-backup
+  namespace: pelican
+  labels:
+    app.kubernetes.io/name: pelican-db-backup
+spec:
+  schedule: "0 3 * * *"
+  timeZone: Europe/Berlin
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      completions: 1
+      parallelism: 1
+      template:
+        spec:
+          restartPolicy: Never
+          terminationGracePeriodSeconds: 30
+          containers:
+            - name: pg-backup
+              image: postgres:18
+              command:
+                - /bin/bash
+                - -c
+                - |
+                  set -euo pipefail
+                  DIR=/backups/pelican-db
+                  FILE="$DIR/panel-$(date +%Y%m%d-%H%M%S).dump"
+                  mkdir -p "$DIR"
+                  # Only a complete, readable dump gets the .dump name.
+                  pg_dump -Fc -f "$FILE.tmp"
+                  pg_restore --list "$FILE.tmp" > /dev/null
+                  mv "$FILE.tmp" "$FILE"
+                  find "$DIR" -name "*.dump*" -mtime +7 -delete
+                  ls -l "$DIR"
+              env:
+                - name: PGHOST
+                  value: pelican-db-rw.pelican.svc
+                - name: PGDATABASE
+                  value: panel
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: pelican-db-app-credentials
+                      key: username
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: pelican-db-app-credentials
+                      key: password
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: pelican-backups

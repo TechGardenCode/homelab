@@ -30,3 +30,5 @@ spec:
             name: eg-tls-public
           - kind: Secret
             name: eg-tls-coffee
+          - kind: Secret
+            name: eg-tls-lfd

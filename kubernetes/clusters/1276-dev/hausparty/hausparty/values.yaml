@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/hausparty"
-  tag: "17c72bb1e1a8994199136c5eb47560c6cd2344b7"
+  tag: "1d3fdc7db1f5b42851dfe0be302b7c1c372c6b66"
 imagePullSecrets:
   - name: ghcr-credentials
 ports:
@@ -20,8 +20,10 @@ resources:
     memory: 128Mi
   limits:
     memory: 256Mi
+# hausparty is switched off (unused); revert this commit to bring it back
+replicas: 0
 autoscaling:
-  enabled: true
+  enabled: false
   minReplicas: 2
   maxReplicas: 5
   targetCPUUtilizationPercentage: 70
@@ -41,19 +43,12 @@ envs:
   # access restricted by the operator's default NetworkPolicy. Prod wires
   # in a password via secretEnvs.
   - REDIS_URL: "redis://hausparty-redis.hausparty.svc.cluster.local:6379"
-  # Client-side observability (core cluster shared infra). DSN + client
-  # ID are per-cluster — dev points at GlitchTip project 1 and the dev
-  # OpenPanel project, sourced from BWS via ExternalSecret. API URL is
-  # shared across clusters (same self-hosted OpenPanel host).
-  - NEXT_PUBLIC_OPENPANEL_API_URL: "https://openpanel.techgarden.gg/api"
 secretEnvs:
   - AUTH_KEYCLOAK_SECRET: "keycloak-client-secret"
   - AUTH_SECRET: "auth-secret"
   - PG_PASSWORD: "pg-password"
   - ADMIN_API_KEY: "admin-api-key"
   - EDMTRAIN_API_KEY: "edmtrain-api-key"
-  - NEXT_PUBLIC_SENTRY_DSN: "sentry-dsn"
-  - NEXT_PUBLIC_OPENPANEL_CLIENT_ID: "openpanel-client-id"
 httpRoute:
   enabled: true
   hostname: hausparty.dev.techgarden.gg

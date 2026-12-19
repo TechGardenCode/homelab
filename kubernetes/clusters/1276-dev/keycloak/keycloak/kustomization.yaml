@@ -4,12 +4,14 @@ kind: Kustomization
 namespace: keycloak
 
 resources:
-  # Official Keycloak Operator @ 26.6.3 (CRDs + operator Deployment/RBAC),
+  # Official Keycloak Operator @ 26.8.2 (CRDs + operator Deployment/RBAC),
   # vendored from keycloak/keycloak-k8s-resources. CRDs apply under the
   # ApplicationSet's ServerSideApply=true (the Keycloak CRD exceeds the
   # client-side annotation limit).
   - base/operator/crd-keycloaks.yaml
   - base/operator/crd-keycloakrealmimports.yaml
+  - base/operator/crd-keycloakoidcclients.yaml
+  - base/operator/crd-keycloaksamlclients.yaml
   - base/operator/operator.yaml
   - base/keycloak-cr.yaml
   - base/externalsecret.yaml

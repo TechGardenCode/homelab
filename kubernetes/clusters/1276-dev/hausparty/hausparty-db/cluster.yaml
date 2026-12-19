@@ -4,6 +4,9 @@ kind: Cluster
 metadata:
   name: hausparty-db
   namespace: hausparty
+  annotations:
+    # hausparty is switched off (unused); revert this commit to bring it back: CNPG deletes the pods and keeps the PVCs
+    cnpg.io/hibernation: "on"
 spec:
   instances: 1
 
@@ -30,7 +33,7 @@ spec:
       log_min_duration_statement: "500" # log queries slower than 500ms
 
   storage:
-    size: 5Gi
+    size: 8Gi # was 5Gi and full; CNPG only hibernates a healthy cluster
     storageClass: freenas-iscsi-ssd-csi
 
   bootstrap:

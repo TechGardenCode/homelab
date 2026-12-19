@@ -24,8 +24,8 @@ spec:
   # Dev: no authentication. Prod will add authentication.passwordFromSecret
   # + ExternalSecret on promotion.
   #
-  # NetworkPolicy disabled so Alloy (in monitoring namespace) can scrape
+  # NetworkPolicy disabled so the OTel cluster collector (in monitoring namespace) can scrape
   # the admin port (9999) for Prometheus metrics — the operator's default
   # policy only allows controller-manager + peer Dragonfly pods. For prod
-  # we'll either label Alloy or use a separate metrics exporter.
+  # we'll either label the collector or use a separate metrics exporter.
   networkPolicyEnabled: false

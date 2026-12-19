@@ -28,7 +28,7 @@ spec:
       memory: 128Mi
     limits:
       memory: 512Mi
-  # NetworkPolicy disabled so Alloy (in monitoring namespace) can scrape
+  # NetworkPolicy disabled so the OTel cluster collector (in monitoring namespace) can scrape
   # the admin port (9999) for Prometheus metrics — the operator's default
   # policy only allows controller-manager + peer Dragonfly pods. Follow-up:
   # custom NP allowing monitoring namespace + peer pods.

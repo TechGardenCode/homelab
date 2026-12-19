@@ -10,3 +10,4 @@ spec:
     kind: ClusterIssuer
   dnsNames:
     - "*.dev.kian.sh"
+    - "*.dev.1276.kian.sh"

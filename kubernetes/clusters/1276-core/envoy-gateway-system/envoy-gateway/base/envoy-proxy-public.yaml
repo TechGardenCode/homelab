@@ -20,8 +20,8 @@ spec:
         # extending it. content_encoding / content_type are the additions,
         # and they are what the compression-coverage alert keys on.
         - sinks:
-            # stdout, so Alloy's pod-log collector keeps picking these
-            # up into Loki exactly as before.
+            # stdout, so the OTel agent's filelog receiver keeps picking these
+            # up.
             - type: File
               file:
                 path: /dev/stdout
