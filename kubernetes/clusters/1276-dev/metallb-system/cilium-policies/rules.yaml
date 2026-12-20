@@ -1,0 +1,17 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: metallb-controller
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: metallb
+  egress:
+    - toEntities: [kube-apiserver]
+  ingress:
+    # The API server calls the webhook. From another node it arrives as remote-node, not kube-apiserver.
+    - fromEntities: [kube-apiserver, remote-node]
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP

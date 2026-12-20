@@ -23,3 +23,14 @@ resources:
 httpRoute:
   enabled: true
   hostname: wiki.dev.kian.sh
+# Cilium rule: the gateway reaches the wiki; the deploy check (wiki/cilium-policies) too. Nothing out.
+networkPolicy:
+  enabled: true
+  extraIngress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: wiki-deploy-check
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP

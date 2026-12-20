@@ -1,0 +1,8 @@
+# Keycloak, its operator, database and backup jobs.
+# Plan: kian.sh .ai/plans/homelab-isolation/cilium/03-rules-dev.md, task 4.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - rules.yaml
+  - ../../../../bases/cilium-policies/same-namespace

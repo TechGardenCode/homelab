@@ -4,3 +4,4 @@ kind: Kustomization
 
 resources:
   - ../../../../bases/cilium-policies/baseline
+  - ../../../../bases/cilium-policies/cnpg

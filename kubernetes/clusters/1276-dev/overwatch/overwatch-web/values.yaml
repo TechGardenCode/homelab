@@ -32,3 +32,6 @@ securityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop: [ALL]
+# Cilium rule: the gateway reaches the web app. Nothing out.
+networkPolicy:
+  enabled: true

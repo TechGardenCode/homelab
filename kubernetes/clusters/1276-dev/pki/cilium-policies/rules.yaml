@@ -1,0 +1,14 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: step-issuer
+spec:
+  endpointSelector: {}
+  egress:
+    - toEntities: [kube-apiserver]
+    # step-ca, through core's internal gateway.
+    - toCIDR: [10.0.61.4/32]
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

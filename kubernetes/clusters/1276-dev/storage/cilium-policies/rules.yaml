@@ -1,0 +1,25 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: storage
+spec:
+  endpointSelector: {}
+  egress:
+    - toEntities: [kube-apiserver]
+    # cm-nas: the TrueNAS API (controllers), NFS and iSCSI (nas-recovery checks).
+    - toCIDR: [10.0.60.24/32]
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "2049"
+              protocol: TCP
+            - port: "3260"
+              protocol: TCP
+    # nas-recovery installs its tools at each run.
+    - toFQDNs:
+        - matchName: dl-cdn.alpinelinux.org
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

@@ -46,3 +46,22 @@ securityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop: [ALL]
+# Cilium rule: the gateway reaches the api. It reaches its database (same namespace), ClickHouse,
+# Keycloak through the internal gateway, and the internet for mail.
+networkPolicy:
+  enabled: true
+  internet: true
+  extraEgress:
+    - toCIDR: [10.0.60.162/32]
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-name: eg-internal
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
