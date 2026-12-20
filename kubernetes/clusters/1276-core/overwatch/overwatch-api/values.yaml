@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/overwatch-api"
-  tag: "f10dfa1b9ac90a90363ae864a679fb63a1adea3b"
+  tag: "de01a88b54eef47d3c06ce172e2536fc8c97fbc6"
 imagePullSecrets: # ghcr-credentials ExternalSecret lives in ../overwatch-web
   - name: ghcr-credentials
 ports:
