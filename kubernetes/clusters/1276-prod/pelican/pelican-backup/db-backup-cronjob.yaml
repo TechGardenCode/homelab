@@ -8,7 +8,7 @@ metadata:
   labels:
     app.kubernetes.io/name: pelican-db-backup
 spec:
-  schedule: "0 3 * * *"
+  schedule: "0 * * * *"
   timeZone: Europe/Berlin
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
@@ -37,7 +37,7 @@ spec:
                   pg_restore --list "$FILE.tmp" > /dev/null
                   mv "$FILE.tmp" "$FILE"
                   find "$DIR" -name "*.dump*" -mtime +7 -delete
-                  ls -l "$DIR"
+                  echo "[$(date)] Done: $(basename "$FILE")"
               env:
                 - name: PGHOST
                   value: pelican-db-rw.pelican.svc

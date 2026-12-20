@@ -7,7 +7,7 @@ metadata:
   labels:
     app.kubernetes.io/name: keycloak-db-backup
 spec:
-  schedule: "0 3 * * *"
+  schedule: "0 * * * *"
   timeZone: Europe/Berlin
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
@@ -32,11 +32,13 @@ spec:
                   HOST="keycloak-db-rw.keycloak.svc"
                   mkdir -p /backups/keycloak-db
                   echo "[$(date)] Starting Keycloak database backup..."
-                  pg_dump -h "$HOST" -U postgres -Fc keycloak \
-                    > /backups/keycloak-db/keycloak-${TIMESTAMP}.dump
+                  # Only a complete dump gets the .dump name.
+                  FILE=/backups/keycloak-db/keycloak-${TIMESTAMP}.dump
+                  pg_dump -h "$HOST" -U postgres -Fc keycloak > "$FILE.tmp"
+                  mv "$FILE.tmp" "$FILE"
                   echo "[$(date)] Done: keycloak-${TIMESTAMP}.dump"
                   echo "[$(date)] Cleaning up backups older than 7 days..."
-                  find /backups/keycloak-db -name "*.dump" -mtime +7 -delete
+                  find /backups/keycloak-db -name "*.dump*" -mtime +7 -delete
                   echo "[$(date)] Done."
               env:
                 - name: PGPASSWORD
