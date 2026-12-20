@@ -8,6 +8,8 @@ metadata:
     external-dns.kubernetes.io/hostname: db.keycloak.dev.techgarden.gg
 spec:
   type: LoadBalancer
+  # Keep the client's own address, so network rules can name who may connect.
+  externalTrafficPolicy: Local
   ports:
     - port: 5432
       targetPort: 5432
