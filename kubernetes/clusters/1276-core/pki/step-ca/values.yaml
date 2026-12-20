@@ -19,7 +19,8 @@ bootstrap:
 
 ca:
   db:
-    storageClass: freenas-iscsi-csi
+    # The records live in step-ca-db (see ca.json in the config ExternalSecret).
+    enabled: false
 
 inject:
   enabled: false
