@@ -7,6 +7,12 @@ metadata:
 spec:
   instances: 2
 
+  # Updates hand the main role to another copy first, and a copy stops without
+  # waiting for apps to disconnect. With "restart" and the old 180 s wait, the
+  # operator update on 2026-12-20 kept each database closed for ~3 minutes.
+  primaryUpdateMethod: switchover
+  smartShutdownTimeout: 0
+
   # Each copy lives on its own node's disk, so they must be on different nodes.
   affinity:
     podAntiAffinityType: required
