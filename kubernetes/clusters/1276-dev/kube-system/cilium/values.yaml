@@ -92,9 +92,14 @@ hubble:
               - verdict: [FORWARDED]
                 reply: [false]
                 protocol: [UDP]
+            # Left out: kubelet probes and other node traffic (85% of lines) and the collector's scrapes. Rules are written from
+            # the verdicts file, which keeps everything; this one only shows who talks to whom.
             excludeFilters:
               - protocol: [UDP]
                 destination_port: ["53"]
+              - source_label: ["reserved:host"]
+              - source_label: ["reserved:remote-node"]
+              - source_label: ["k8s:app.kubernetes.io/name=opentelemetry-collector"]
             fieldMask: *mask
             fileMaxSizeMb: 10
             fileMaxBackups: 3
