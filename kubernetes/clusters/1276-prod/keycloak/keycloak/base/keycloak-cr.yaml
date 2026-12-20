@@ -32,6 +32,15 @@ spec:
   additionalOptions:
     - name: metrics-enabled      # /metrics on the management port (9000), scraped by otel-cluster
       value: "true"
+    # Both limit the wait for a database that died without closing its connections.
+    # socketTimeout covers the readiness check. Every other query uses the
+    # transaction timeout (default 5m) instead, and waits it twice: once for the
+    # reply, once to close the connection. Schema upgrades have their own limit,
+    # transaction-setup-timeout (30m).
+    - name: db-url-properties
+      value: "?socketTimeout=30"
+    - name: transaction-default-timeout
+      value: "30s"
   serviceMonitor:
     enabled: false               # no Prometheus Operator; otel-cluster scrapes :9000
   proxy:
