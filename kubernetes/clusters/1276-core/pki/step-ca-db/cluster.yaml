@@ -1,0 +1,50 @@
+---
+# step-ca's record of issued certificates. It replaces the volume step-ca kept
+# on cm-nas. Connections use CloudNativePG's own certificates, never step-ca's,
+# so either can start first.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: step-ca-db
+  namespace: pki
+spec:
+  # Three copies, each on its own node's disk: a node can restart while
+  # another fails.
+  instances: 3
+
+  affinity:
+    podAntiAffinityType: required
+
+  # Updates hand the main role to another copy first, and a copy stops without
+  # waiting for apps to disconnect.
+  primaryUpdateMethod: switchover
+  smartShutdownTimeout: 0
+
+  postgresql:
+    parameters:
+      # How much change log to keep for a copy that's away. Without a limit it
+      # would fill the node's disk.
+      max_slot_wal_keep_size: 256MB
+
+  storage:
+    size: 1Gi
+    storageClass: local-ssd
+
+  bootstrap:
+    initdb:
+      database: step_ca
+      owner: step_ca
+      secret:
+        name: step-ca-db-app-credentials
+
+  monitoring:
+    # No Prometheus Operator on 1276-core; the otel-cluster collector scrapes :9187.
+    enablePodMonitor: false
+    disableDefaultQueries: false
+
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
