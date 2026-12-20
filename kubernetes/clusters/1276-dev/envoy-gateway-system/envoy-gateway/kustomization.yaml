@@ -5,7 +5,6 @@ resources:
   - base/gateway-class.yaml
   - base/envoy-proxy-internal.yaml
   - base/envoy-proxy-public.yaml
-  - base/pdb.yaml
 
 helmCharts:
   - name: gateway-helm
