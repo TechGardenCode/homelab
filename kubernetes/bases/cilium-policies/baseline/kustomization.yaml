@@ -1,0 +1,9 @@
+# The cluster baseline: what every pod outside kube-system may do. Selecting a pod at all switches it to
+# default deny, so anything not allowed here or in its namespace's own rule is blocked (logged as AUDIT
+# while Cilium's policyAuditMode is on). Each cluster pulls it in from clusters/<cluster>/kube-system/cilium-policies/.
+# Plan: kian.sh .ai/plans/homelab-isolation/cilium/03-rules-dev.md, task 3.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - baseline.yaml
