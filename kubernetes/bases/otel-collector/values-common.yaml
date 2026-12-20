@@ -5,7 +5,7 @@
 # together with the gateway and host agents.
 image:
   repository: otel/opentelemetry-collector-contrib
-  tag: 0.162.0
+  tag: 0.167.0
 command:
   name: otelcol-contrib
 
