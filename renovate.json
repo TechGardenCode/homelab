@@ -100,6 +100,17 @@
       "matchPackageNames": ["siderolabs/talos"],
       "labels": ["manual-review"],
       "automerge": false
+    },
+    {
+      "description": "Cilium is each cluster's network: one PR per cluster (dev first), one minor at a time (Cilium supports single-minor upgrades only), a week's bake, never auto-merged. Kept last so it beats the dev/core patch auto-merge rules",
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["cilium"],
+      "additionalBranchPrefix": "{{packageFileDir}}-",
+      "commitMessageSuffix": "({{packageFileDir}})",
+      "separateMultipleMinor": true,
+      "minimumReleaseAge": "7 days",
+      "labels": ["manual-review"],
+      "automerge": false
     }
   ]
 }
