@@ -557,6 +557,7 @@
         "roles",
         "profile",
         "basic",
+        "kc-admin-api",
         "email"
       ],
       "optionalClientScopes": [
@@ -806,6 +807,7 @@
         "roles",
         "profile",
         "basic",
+        "kc-admin-api",
         "email"
       ],
       "optionalClientScopes": [
