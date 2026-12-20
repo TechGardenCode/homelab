@@ -5,12 +5,11 @@ resources:
   # - base/bitwarden-issuer.yaml
   - base/bitwarden-cert.yaml
   - base/secretstore.yaml
-  - base/externalsecret.yaml
 
 helmCharts:
   - repo: https://charts.external-secrets.io
     name: external-secrets
-    version: 2.7.0
+    version: 2.15.0
     releaseName: external-secrets
     valuesFile: values.yaml
     namespace: platform

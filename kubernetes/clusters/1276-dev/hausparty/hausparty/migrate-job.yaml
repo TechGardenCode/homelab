@@ -19,7 +19,7 @@ spec:
         - name: ghcr-credentials
       containers:
         - name: migrate
-          image: ghcr.io/techgardencode/hausparty:b98977762a3049f49e203438ce40eafc9f160c59
+          image: ghcr.io/techgardencode/hausparty:1d3fdc7db1f5b42851dfe0be302b7c1c372c6b66
           command: ["node", "scripts/migrate.mjs"]
           env:
             - name: PG_HOSTNAME

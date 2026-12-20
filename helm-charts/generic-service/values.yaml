@@ -163,31 +163,31 @@ database:
   mariadb:
     image:
       repository: mariadb
-      tag: "12.3.2@sha256:628f228f0fd5913a220438693576b29b6fe4dc1fa0a1298c0e98579fae28635f"
+      tag: "12.3.4@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba"
     backup:
       schedule: "0 4 * * *"
       image:
         repository: fradelg/mysql-cron-backup
-        tag: "latest@sha256:d9b9b1514ef5f879031ea88c656c0b64acb98bb787f401c2fc3f62ed6fafb308"
+        tag: "latest@sha256:88acfb6bd74c107569f8f5538fbe73ab589c4d004b56a1115612413db2e2a789"
   postgresql:
     image:
       repository: postgres
-      tag: "18.4@sha256:4aabea78cf39b90e834caf3af7d602a18565f6fe2508705c8d01aa63245c2e20"
+      tag: "18.7@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1"
     backup:
       schedule: "0 4 * * *"
       image:
         repository: prodrigestivill/postgres-backup-local
-        tag: "18@sha256:f70742ebe42b2277689b028d1fd15aa80f77cffa01da163cc9f85a6ff1866e7f"
+        tag: "18@sha256:4a064624e66d19e68fb8d457ffcfa562a38b2ca4e47f67a8cb6c54e92fb90db0"
 
 helper:
   image:
     repository: busybox
-    tag: "1.38.0@sha256:fd8d9aa63ba2f0982b5304e1ee8d3b90a210bc1ffb5314d980eb6962f1a9715d"
+    tag: "1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4"
 
 wait4x:
   image:
     repository: wait4x/wait4x
-    tag: "3.6.0@sha256:bec7ac18547781d854562c3729d3195c3880116d6758c49fdf4573ad58805f14"
+    tag: "3.7.3@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff"
 
 homepage:
   name: ""

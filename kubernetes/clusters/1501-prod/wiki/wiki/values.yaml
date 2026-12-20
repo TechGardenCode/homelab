@@ -1,0 +1,25 @@
+image:
+  repository: "ghcr.io/techgardencode/wiki"
+  tag: "05ba5bcd7501ae6d42621ddcf58dee8480f0576f"
+imagePullSecrets:
+  - name: ghcr-credentials
+ports:
+  - name: main
+    containerPort: 80
+service:
+  type: ClusterIP
+health:
+  enabled: true
+  startupProbeSeconds: 60
+  port: main
+  type: HTTP
+  path: /
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+httpRoute:
+  enabled: true
+  hostname: wiki.1501.kian.sh

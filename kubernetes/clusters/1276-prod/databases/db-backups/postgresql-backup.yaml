@@ -6,10 +6,8 @@
 # corruption a snapshot would have preserved). Keeping both is the point — this is
 # not duplication to tidy away.
 #
-# Failure signalling: a failed Job here is already covered estate-wide by the
-# existing `k8s-job-failed` Grafana rule (kubernetes-pod-health group), so no
-# second alert is defined for this path. The cnpg snapshot path is NOT covered by
-# that rule — snapshots are not Jobs — and is handled by `cnpg-backup-stale`.
+# The cnpg snapshot path is separate: snapshots are not Jobs, and the Overwatch
+# `CNPG Backup Stale` rule covers them.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -18,7 +16,7 @@ metadata:
   labels:
     app.kubernetes.io/name: postgresql-backup
 spec:
-  schedule: "0 3 * * *"
+  schedule: "0 * * * *"
   timeZone: Europe/Berlin
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
@@ -47,12 +45,14 @@ spec:
                     "SELECT datname FROM pg_database WHERE datistemplate = false AND datname != 'postgres';")
                   for DB in $DATABASES; do
                     echo "[$(date)] Backing up database: $DB"
-                    pg_dump -h "$HOST" -U postgres -Fc "$DB" \
-                      > /backups/postgresql/${DB}-${TIMESTAMP}.dump
+                    # Only a complete dump gets the .dump name.
+                    FILE=/backups/postgresql/${DB}-${TIMESTAMP}.dump
+                    pg_dump -h "$HOST" -U postgres -Fc "$DB" > "$FILE.tmp"
+                    mv "$FILE.tmp" "$FILE"
                     echo "[$(date)] Done: ${DB}-${TIMESTAMP}.dump"
                   done
                   echo "[$(date)] Cleaning up backups older than 7 days..."
-                  find /backups/postgresql -name "*.dump" -mtime +7 -delete
+                  find /backups/postgresql -name "*.dump*" -mtime +7 -delete
                   echo "[$(date)] Done."
               env:
                 - name: PGPASSWORD

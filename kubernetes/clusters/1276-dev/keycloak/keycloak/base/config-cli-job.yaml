@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: config-cli
-          image: docker.io/adorsys/keycloak-config-cli:6.5.1-26.1.0
+          image: docker.io/adorsys/keycloak-config-cli:6.6.0-26.1.0
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -83,6 +83,12 @@ spec:
             - name: KC_BROKER_MASTER_SECRET
               valueFrom:
                 secretKeyRef: { name: keycloak-realm-secrets, key: broker-master-secret }
+            - name: KC_CLIENT_OVERWATCH_GATEWAY_SECRET
+              valueFrom:
+                secretKeyRef: { name: keycloak-realm-secrets, key: overwatch-gateway-client-secret }
+            - name: KC_CLIENT_OVERWATCH_MACHINE_SECRET
+              valueFrom:
+                secretKeyRef: { name: keycloak-realm-secrets, key: overwatch-machine-client-secret }
           volumeMounts:
             - name: realm-config
               mountPath: /config

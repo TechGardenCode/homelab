@@ -1,0 +1,52 @@
+image:
+  repository: "ghcr.io/techgardencode/kian.coffee"
+  tag: "19d2805ca9b73b0561baf2c73f832a2d3bbe9e26"
+ports:
+  - name: main
+    containerPort: 4000
+service:
+  type: ClusterIP
+health:
+  path: /health
+# Exposure: Public via netcup VPS edge proxy, when 1276 is down, + Internal
+httpRoute:
+  enabled: true
+  hostname: kian.coffee
+gateway:
+  internal:
+    enabled: true
+  public:
+    enabled: true
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+# Paired with readOnlyRootFilesystem above. nginx needs /var/cache/nginx
+# + /var/run writable at startup; /tmp is general scratch.
+emptyDirs:
+  - name: tmp
+    containerPath: /tmp
+  - name: nginx-cache
+    containerPath: /var/cache/nginx
+  - name: nginx-run
+    containerPath: /var/run

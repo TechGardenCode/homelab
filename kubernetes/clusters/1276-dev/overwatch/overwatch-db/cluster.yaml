@@ -1,0 +1,41 @@
+---
+# Overwatch app state (alert rules, dashboards, saved queries, inbox). The app
+# owns its schema via Flyway. Telemetry itself lives in ClickHouse, not here.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: overwatch-db
+  namespace: overwatch
+spec:
+  instances: 2
+
+  # Each copy lives on its own node's disk, so they must be on different nodes.
+  affinity:
+    podAntiAffinityType: required
+
+  postgresql:
+    parameters:
+      # How much change log to keep for a copy that's away. Without a limit it
+      # would fill the node's disk.
+      max_slot_wal_keep_size: 512MB
+
+  storage:
+    size: 2Gi
+    storageClass: local-ssd
+
+  bootstrap:
+    initdb:
+      database: overwatch
+      owner: overwatch
+      secret:
+        name: overwatch-db-app-credentials
+
+  monitoring:
+    disableDefaultQueries: false
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi

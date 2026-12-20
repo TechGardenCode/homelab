@@ -27,6 +27,16 @@ projects:
     clusterResourceWhitelist:
       - group: "*"
         kind: "*"
+  1501-prod:
+    namespace: argocd
+    sourceRepos:
+      - https://github.com/techgardencode/homelab.git
+    destinations:
+      - name: 1501-prod
+        namespace: "*"
+    clusterResourceWhitelist:
+      - group: "*"
+        kind: "*"
 
 applicationsets:
   1276-dev:
@@ -42,6 +52,12 @@ applicationsets:
     template:
       metadata:
         name: "1276-dev.{{path[3]}}.{{path.basenameNormalized}}"
+        annotations:
+          # Webhook refreshes only apps whose files changed. The out-of-tree
+          # inputs are helm-charts/ (chartHome) and kubernetes/bases/ (shared
+          # kustomize bases); add any new one here or its consumers fall back
+          # to the 3-min poll.
+          argocd.argoproj.io/manifest-generate-paths: ".;/helm-charts;/kubernetes/bases"
       spec:
         project: "1276-dev"
         source:
@@ -112,6 +128,8 @@ applicationsets:
     template:
       metadata:
         name: "1276-prod.{{path[3]}}.{{path.basenameNormalized}}"
+        annotations:
+          argocd.argoproj.io/manifest-generate-paths: ".;/helm-charts;/kubernetes/bases"
       spec:
         project: "1276-prod"
         source:
@@ -125,6 +143,46 @@ applicationsets:
                 string: "{{path[3]}}"
         destination:
           name: "1276-prod"
+          namespace: "{{path[3]}}"
+        syncPolicy:
+          automated:
+            selfHeal: true
+            prune: true
+          syncOptions:
+            - ApplyOutOfSyncOnly=true
+            - ServerSideApply=true
+  # The second production site, reached over the site-to-site VPN.
+  1501-prod:
+    name: 1501-prod
+    namespace: argocd
+    generators:
+      - git:
+          repoURL: https://github.com/techgardencode/homelab.git
+          revision: main
+          directories:
+            - path: "kubernetes/clusters/shared/**/*"
+            # Hardcoded to 1276's NAS.
+            - path: "kubernetes/clusters/shared/storage/nas-recovery"
+              exclude: true
+            - path: "kubernetes/clusters/1501-prod/**/*"
+    template:
+      metadata:
+        name: "1501-prod.{{path[3]}}.{{path.basenameNormalized}}"
+        annotations:
+          argocd.argoproj.io/manifest-generate-paths: ".;/helm-charts;/kubernetes/bases"
+      spec:
+        project: "1501-prod"
+        source:
+          repoURL: https://github.com/techgardencode/homelab.git
+          targetRevision: main
+          path: "{{path}}"
+          plugin:
+            name: kustomize-helm
+            parameters:
+              - name: NAMESPACE
+                string: "{{path[3]}}"
+        destination:
+          name: "1501-prod"
           namespace: "{{path[3]}}"
         syncPolicy:
           automated:
@@ -206,10 +264,17 @@ applicationsets:
             - path: "kubernetes/clusters/1276-core/pki/*"
             - path: "kubernetes/clusters/1276-core/cluster-ops/*"
             - path: "kubernetes/clusters/1276-core/platform/*"
-            - path: "kubernetes/clusters/1276-core/observability/*"
+            - path: "kubernetes/clusters/1276-core/monitoring/*"
+            - path: "kubernetes/clusters/1276-core/overwatch/*"
+            # cert-manager moved out of shared/ (#384); core lists dirs
+            # explicitly, so a new top-level dir must be added here or its
+            # app is pruned.
+            - path: "kubernetes/clusters/1276-core/cert-manager/*"
     template:
       metadata:
         name: "1276-core.{{path[3]}}.{{path.basenameNormalized}}"
+        annotations:
+          argocd.argoproj.io/manifest-generate-paths: ".;/helm-charts;/kubernetes/bases"
       spec:
         project: default
         source:

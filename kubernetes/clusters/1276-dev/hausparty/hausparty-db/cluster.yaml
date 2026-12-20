@@ -4,8 +4,15 @@ kind: Cluster
 metadata:
   name: hausparty-db
   namespace: hausparty
+  annotations:
+    # hausparty is switched off (unused); set this to "off" to bring it back: CNPG deletes the pods and keeps the PVCs
+    cnpg.io/hibernation: "on"
 spec:
-  instances: 1
+  instances: 2
+
+  # Each copy lives on its own node's disk, so they must be on different nodes.
+  affinity:
+    podAntiAffinityType: required
 
   enableSuperuserAccess: true
   superuserSecret:
@@ -21,6 +28,9 @@ spec:
     # Memory: shared_buffers is 25% of container memory limit per pg best practice.
     #         effective_cache_size is ~75% (we have 512Mi limit in dev).
     parameters:
+      # How much change log to keep for a copy that's away. Without a limit it
+      # would fill the node's disk.
+      max_slot_wal_keep_size: 2GB
       max_connections: "50"
       shared_buffers: "128MB"
       effective_cache_size: "384MB"
@@ -30,8 +40,8 @@ spec:
       log_min_duration_statement: "500" # log queries slower than 500ms
 
   storage:
-    size: 5Gi
-    storageClass: freenas-iscsi-ssd-csi
+    size: 8Gi # was 5Gi and full; CNPG only hibernates a healthy cluster
+    storageClass: local-ssd
 
   bootstrap:
     initdb:
@@ -44,7 +54,6 @@ spec:
         - CREATE EXTENSION IF NOT EXISTS unaccent
 
   monitoring:
-    enablePodMonitor: true
     disableDefaultQueries: false
 
   resources:

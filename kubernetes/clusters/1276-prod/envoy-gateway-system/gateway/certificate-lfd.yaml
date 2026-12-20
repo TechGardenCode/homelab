@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: eg-tls-lfd
+  namespace: envoy-gateway-system
+spec:
+  secretName: eg-tls-lfd
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+  dnsNames:
+    - "lfd.gg"
+    - "*.lfd.gg"

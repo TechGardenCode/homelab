@@ -1,0 +1,23 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: public-security-policy
+  namespace: envoy-gateway-system
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: eg-public
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: allow-pods
+        action: Allow
+        principal:
+          clientCIDRs:
+            - "10.244.0.0/16"
+      - name: allow-vps-wireguard
+        action: Allow
+        principal:
+          clientCIDRs:
+            - "10.99.1.0/24"
