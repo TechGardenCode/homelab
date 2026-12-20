@@ -38,3 +38,15 @@ spec:
         - ports:
             - port: "9443"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-gateway-certgen
+spec:
+  # The chart's certificate job (a sync hook) writes its secrets through the API.
+  endpointSelector:
+    matchLabels:
+      app: certgen
+  egress:
+    - toEntities: [kube-apiserver]

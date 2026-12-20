@@ -84,14 +84,26 @@ hubble:
             fileMaxBackups: 3
           - name: connections
             filePath: /var/run/cilium/hubble/connections.log
-            # One line per new TCP connection, and UDP other than DNS.
+            # One line per new TCP connection, and UDP other than DNS, to or from an app namespace. Infrastructure talking to
+            # itself (storage polling the NAS, operators, the gateway) repeats all day; dev's flows were 17% of its log rows with
+            # it. Blocked and would-be-blocked traffic is in the verdicts file regardless.
             includeFilters:
               - verdict: [FORWARDED]
                 reply: [false]
                 tcp_flags: [{SYN: true}]
+                source_pod: &apps [api/, techgarden-web/, wiki/, kian-coffee/, overwatch/, keycloak/, hausparty/, lfd/]
+              - verdict: [FORWARDED]
+                reply: [false]
+                tcp_flags: [{SYN: true}]
+                destination_pod: *apps
               - verdict: [FORWARDED]
                 reply: [false]
                 protocol: [UDP]
+                source_pod: *apps
+              - verdict: [FORWARDED]
+                reply: [false]
+                protocol: [UDP]
+                destination_pod: *apps
             # Left out: kubelet probes and other node traffic (85% of lines) and the collector's scrapes. Rules are written from
             # the verdicts file, which keeps everything; this one only shows who talks to whom.
             excludeFilters:
