@@ -5,7 +5,18 @@ metadata:
   name: pelican-db
   namespace: pelican
 spec:
-  instances: 2
+  # Three copies, each on its own node's disk: a node can restart while
+  # another fails.
+  instances: 3
+
+  affinity:
+    podAntiAffinityType: required
+
+  # Updates hand the main role to another copy first, and a copy stops without
+  # waiting for apps to disconnect.
+  primaryUpdateMethod: switchover
+  smartShutdownTimeout: 0
+
   enableSuperuserAccess: true
   superuserSecret:
     name: pelican-db-superuser
@@ -20,9 +31,12 @@ spec:
       work_mem: "8MB"
       random_page_cost: "1.1"
       log_min_duration_statement: "1000"
+      # How much change log to keep for a copy that's away. Without a limit it
+      # would fill the node's disk.
+      max_slot_wal_keep_size: 2GB
   storage:
     size: 5Gi
-    storageClass: freenas-iscsi-ssd-csi
+    storageClass: local-ssd
   bootstrap:
     initdb:
       database: panel
