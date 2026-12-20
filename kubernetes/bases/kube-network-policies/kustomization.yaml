@@ -1,0 +1,7 @@
+# The Kubernetes project's network policy controller, for clusters on Flannel.
+# Talos can run the same program itself (flannel.kubeNetworkPoliciesEnabled). Never run both.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - install.yaml
