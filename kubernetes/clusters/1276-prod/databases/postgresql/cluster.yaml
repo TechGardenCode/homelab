@@ -22,9 +22,17 @@ metadata:
   name: postgresql
   namespace: databases
 spec:
-  # 2 in prod (dev runs 1): one synchronous-capable replica so a single node
-  # loss is a failover rather than an outage. 3 prod nodes, so both land apart.
-  instances: 2
+  # Three copies, each on its own node's disk: a node can restart while
+  # another fails.
+  instances: 3
+
+  affinity:
+    podAntiAffinityType: required
+
+  # Updates hand the main role to another copy first, and a copy stops without
+  # waiting for apps to disconnect.
+  primaryUpdateMethod: switchover
+  smartShutdownTimeout: 0
 
   enableSuperuserAccess: true
   superuserSecret:
@@ -48,10 +56,13 @@ spec:
       max_wal_size: "2GB"
       min_wal_size: "512MB"
       checkpoint_completion_target: "0.9"
+      # How much change log to keep for a copy that's away. Without a limit it
+      # would fill the node's disk.
+      max_slot_wal_keep_size: 2GB
 
   storage:
     size: 20Gi
-    storageClass: freenas-iscsi-ssd-csi
+    storageClass: local-ssd
 
   # initdb creates `techgarden` owned by the bootstrap role `techgardencode`;
   # databases.yaml then reassigns the owner to the managed `techgarden_app`.
