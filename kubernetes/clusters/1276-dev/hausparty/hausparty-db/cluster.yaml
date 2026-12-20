@@ -5,9 +5,8 @@ metadata:
   name: hausparty-db
   namespace: hausparty
   annotations:
-    # Switched on only while its storage moves to local-ssd. hausparty is unused, so this
-    # goes back to "on" afterwards: CNPG deletes the pods and keeps the PVCs.
-    cnpg.io/hibernation: "off"
+    # hausparty is switched off (unused); set this to "off" to bring it back: CNPG deletes the pods and keeps the PVCs
+    cnpg.io/hibernation: "on"
 spec:
   instances: 2
 
