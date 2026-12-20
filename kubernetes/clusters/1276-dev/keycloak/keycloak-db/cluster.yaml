@@ -5,20 +5,28 @@ metadata:
   name: keycloak-db
   namespace: keycloak
 spec:
-  instances: 1
+  instances: 2
+
+  # Each copy lives on its own node's disk, so they must be on different nodes.
+  affinity:
+    podAntiAffinityType: required
 
   enableSuperuserAccess: true
   superuserSecret:
     name: keycloak-db-superuser
 
   postgresql:
+    parameters:
+      # How much change log to keep for a copy that's away. Without a limit it
+      # would fill the node's disk.
+      max_slot_wal_keep_size: 2GB
     pg_hba:
       - host all postgres all scram-sha-256
       - host all all all scram-sha-256
 
   storage:
     size: 5Gi
-    storageClass: freenas-iscsi-ssd-csi
+    storageClass: local-ssd
 
   bootstrap:
     initdb:

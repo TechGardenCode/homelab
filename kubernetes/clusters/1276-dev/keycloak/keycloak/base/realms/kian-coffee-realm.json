@@ -34,7 +34,7 @@
   "verifyEmail": false,
   "loginWithEmailAllowed": false,
   "duplicateEmailsAllowed": false,
-  "resetPasswordAllowed": true,
+  "resetPasswordAllowed": false,
   "editUsernameAllowed": false,
   "bruteForceProtected": false,
   "permanentLockout": false,
@@ -557,6 +557,7 @@
         "roles",
         "profile",
         "basic",
+        "kc-admin-api",
         "email"
       ],
       "optionalClientScopes": [
@@ -806,6 +807,7 @@
         "roles",
         "profile",
         "basic",
+        "kc-admin-api",
         "email"
       ],
       "optionalClientScopes": [

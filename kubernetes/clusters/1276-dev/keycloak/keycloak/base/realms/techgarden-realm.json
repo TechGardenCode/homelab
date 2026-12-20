@@ -12,7 +12,7 @@
   "offlineSessionMaxLifespanEnabled": true,
   "offlineSessionMaxLifespan": 5184000,
   "registrationAllowed": false,
-  "resetPasswordAllowed": true,
+  "resetPasswordAllowed": false,
   "verifyEmail": true,
   "actionTokenGeneratedByAdminLifespan": 259200,
   "actionTokenGeneratedByUserLifespan": 300,

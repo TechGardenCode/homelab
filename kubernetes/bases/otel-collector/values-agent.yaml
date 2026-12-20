@@ -44,7 +44,9 @@ config:
   receivers:
     kubeletstats:
       insecure_skip_verify: true
-      metric_groups: [node, pod, container, volume]
+      # No `volume`: 99% of its rows are config files and secrets mounted into
+      # pods. The kubelet-volumes job below sends real volume claims only.
+      metric_groups: [node, pod, container]
     prometheus:
       config:
         scrape_configs:
@@ -79,3 +81,23 @@ config:
               - source_labels: [__name__, pod, interface]
                 regex: "container_network_.*;.+;(bond.*|en.*|eth[1-9].*|cni.*|flannel.*|lo|veth.*)"
                 action: drop
+              # kubeletstats already sends CPU and memory per container, and
+              # nothing reads the memory internals. The `.+` keeps Talos's own
+              # services: they have no container label and no other source.
+              - source_labels: [container, __name__]
+                regex: ".+;container_(cpu_usage_seconds_total|memory_(usage_bytes|working_set_bytes|rss|cache|events_high_total|failcnt|file_dirty_bytes|file_writeback_bytes|kernel_usage|mapped_file|max_usage_bytes|pgscan_total|pgsteal_total|swap|total_active_file_bytes|total_inactive_file_bytes|workingset_refault_anon_total|workingset_refault_file_total))"
+                action: drop
+          # Space used by real volume claims. Volumes on a node's own disk
+          # (local-ssd) aren't reported.
+          - job_name: kubelet-volumes
+            scrape_interval: 60s
+            scheme: https
+            metrics_path: /metrics
+            authorization:
+              credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+            tls_config:
+              insecure_skip_verify: true
+            static_configs:
+              - targets: ["${env:K8S_NODE_IP}:10250"]
+            metric_relabel_configs:
+              - { source_labels: [__name__], regex: "kubelet_volume_stats_.*", action: keep }

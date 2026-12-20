@@ -1,0 +1,62 @@
+---
+# Alert rules, dashboards and saved queries. Telemetry itself lives in ClickHouse, not here.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: overwatch-db-backup
+  namespace: overwatch
+  labels:
+    app.kubernetes.io/name: overwatch-db-backup
+spec:
+  schedule: "0 * * * *"
+  timeZone: Europe/Berlin
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      completions: 1
+      parallelism: 1
+      template:
+        spec:
+          restartPolicy: Never
+          terminationGracePeriodSeconds: 30
+          containers:
+            - name: pg-backup
+              image: postgres:18
+              command:
+                - /bin/bash
+                - -c
+                - |
+                  set -euo pipefail
+                  DIR=/backups/overwatch-db
+                  FILE="$DIR/overwatch-$(date +%Y%m%d-%H%M%S).dump"
+                  mkdir -p "$DIR"
+                  # Only a complete, readable dump gets the .dump name.
+                  pg_dump -Fc -f "$FILE.tmp"
+                  pg_restore --list "$FILE.tmp" > /dev/null
+                  mv "$FILE.tmp" "$FILE"
+                  find "$DIR" -name "*.dump*" -mtime +7 -delete
+                  echo "[$(date)] Done: $(basename "$FILE")"
+              env:
+                - name: PGHOST
+                  value: overwatch-db-rw.overwatch.svc
+                - name: PGDATABASE
+                  value: overwatch
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: overwatch-db-app-credentials
+                      key: username
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: overwatch-db-app-credentials
+                      key: password
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: overwatch-backups

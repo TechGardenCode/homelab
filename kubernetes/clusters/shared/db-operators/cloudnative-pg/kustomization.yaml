@@ -8,3 +8,4 @@ helmCharts:
     includeCRDs: true
     releaseName: cnpg
     namespace: db-operators
+    valuesFile: values.yaml
