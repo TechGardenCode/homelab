@@ -1,0 +1,121 @@
+{{- /*
+Cilium rules for this app. They only add permissions: closing everything
+else by default is the cluster baseline's job (bases/cilium-policies). Off
+until the cluster runs Cilium; the CiliumNetworkPolicy kind doesn't exist
+before that.
+*/ -}}
+{{- if .Values.networkPolicy.enabled }}
+{{- $np := .Values.networkPolicy }}
+{{- $gateways := list }}
+{{- if and .Values.ports .Values.httpRoute.enabled }}
+{{- if .Values.gateway.internal.enabled }}{{ $gateways = append $gateways .Values.gateway.internal.name }}{{ end }}
+{{- if .Values.gateway.public.enabled }}{{ $gateways = append $gateways .Values.gateway.public.name }}{{ end }}
+{{- end }}
+{{- $ingress := or $gateways $np.extraIngress }}
+{{- $egress := or .Values.database.enabled $np.internet $np.fqdns $np.extraEgress }}
+{{- if or $ingress $egress }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ include "generic-service.name" . }}
+  labels:
+    {{- include "generic-service.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      {{- include "generic-service.selectorLabels" . | nindent 6 }}
+  {{- if $ingress }}
+  ingress:
+    {{- range $gateways }}
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: {{ $.Values.gateway.namespace }}
+            gateway.envoyproxy.io/owning-gateway-name: {{ . }}
+      toPorts:
+        - ports:
+            {{- range $.Values.ports }}
+            - port: {{ .containerPort | quote }}
+              protocol: {{ .protocol | default "TCP" }}
+            {{- end }}
+    {{- end }}
+    {{- with $np.extraIngress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- end }}
+  {{- if $egress }}
+  egress:
+    {{- if .Values.database.enabled }}
+    - toEndpoints:
+        - matchLabels:
+            {{- include "database.selectorLabels" . | nindent 12 }}
+      toPorts:
+        - ports:
+            - port: {{ include "database.port" . | quote }}
+              protocol: TCP
+    {{- end }}
+    {{- if $np.internet }}
+    # Public internet on 443 only. Never `world`: that includes the LAN.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 169.254.0.0/16
+            - 100.64.0.0/10
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    {{- end }}
+    {{- range $np.fqdns }}
+    - toFQDNs:
+        {{- if .name }}
+        - matchName: {{ .name | quote }}
+        {{- else }}
+        - matchPattern: {{ required "networkPolicy.fqdns entries need name or pattern" .pattern | quote }}
+        {{- end }}
+      toPorts:
+        - ports:
+            - port: {{ .port | default 443 | quote }}
+              protocol: TCP
+    {{- end }}
+    {{- with $np.extraEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- if .Values.database.enabled }}
+---
+# The database and its backup job share these labels: the app and the
+# backup job may reach the database, and nothing else may.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ include "database.name" . }}
+  labels:
+    {{- include "database.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      {{- include "database.selectorLabels" . | nindent 6 }}
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            {{- include "generic-service.selectorLabels" . | nindent 12 }}
+        - matchLabels:
+            {{- include "database.selectorLabels" . | nindent 12 }}
+      toPorts:
+        - ports:
+            - port: {{ include "database.port" . | quote }}
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            {{- include "database.selectorLabels" . | nindent 12 }}
+      toPorts:
+        - ports:
+            - port: {{ include "database.port" . | quote }}
+              protocol: TCP
+{{- end }}
+{{- end }}
