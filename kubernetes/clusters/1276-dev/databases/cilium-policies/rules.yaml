@@ -1,0 +1,18 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: postgresql
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: postgresql
+  ingress:
+    # The techgarden api.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: api
+            app.kubernetes.io/name: api
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

@@ -11,6 +11,10 @@ spec:
   backoffLimit: 3
   activeDeadlineSeconds: 180
   template:
+    metadata:
+      # Named in the wiki's Cilium rules (wiki/cilium-policies, values.yaml).
+      labels:
+        app.kubernetes.io/name: wiki-deploy-check
     spec:
       restartPolicy: Never
       containers:

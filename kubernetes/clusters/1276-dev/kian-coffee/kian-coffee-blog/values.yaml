@@ -59,3 +59,31 @@ securityContext:
 emptyDirs:
   - name: tmp
     containerPath: /tmp
+# Cilium rule: only the site reaches the blog. The blog reaches its database, and Keycloak through the
+# internal gateway (sso.dev.techgarden.gg).
+networkPolicy:
+  enabled: true
+  extraIngress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: kian-coffee
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  extraEgress:
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: kian-coffee-db
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-name: eg-internal
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP

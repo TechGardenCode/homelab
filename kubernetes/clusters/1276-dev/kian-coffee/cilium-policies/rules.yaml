@@ -1,0 +1,22 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kian-coffee-db
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: kian-coffee-db
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: kian-coffee-blog
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # psql from the LAN and from Tailscale (through rpi-n1).
+    - fromCIDR: [10.0.20.0/24, 10.0.60.16/32]
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

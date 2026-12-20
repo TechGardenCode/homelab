@@ -1,0 +1,7 @@
+# What every CloudNativePG database pod needs, wherever it runs: replication between its copies, the
+# operator's status checks, and the API server. Apps reaching their database are in each namespace's rules.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - cnpg.yaml

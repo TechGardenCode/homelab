@@ -1,0 +1,16 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: wiki-deploy-check
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: wiki-deploy-check
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: wiki
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
