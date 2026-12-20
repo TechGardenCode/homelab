@@ -32,6 +32,11 @@ spec:
   additionalOptions:
     - name: metrics-enabled      # /metrics on the management port (9000), scraped by otel-cluster
       value: "true"
+    # Seconds to wait for any database reply. The default is no limit, so after a
+    # database node died the readiness check hung for 15 minutes. This also cuts off
+    # any query that runs longer.
+    - name: db-url-properties
+      value: "?socketTimeout=60"
   serviceMonitor:
     enabled: false               # no Prometheus Operator; otel-cluster scrapes :9000
   proxy:
