@@ -93,6 +93,20 @@ backendTrafficPolicy:
     # floor is 30 bytes; 1024 is the useful one.
     minContentLength: 1024
 
+# Cilium rules for this app (templates/cilium-network-policy.yaml). They only
+# add: the cluster baseline closes everything else. Derived without settings:
+# in from the gateway(s) the app is published on, to every port in `ports`;
+# out to its own database. Off until the cluster runs Cilium.
+networkPolicy:
+  enabled: false
+  # Out to the public internet on 443 only (0.0.0.0/0 minus private ranges).
+  internet: false
+  # Out to named sites: [{name: api.example.com}] or [{pattern: "*.example.com", port: 443}]
+  fqdns: []
+  # Cilium ingress/egress rules, copied as written.
+  extraIngress: []
+  extraEgress: []
+
 replicas: 1
 # HPA: opt-in per-app via autoscaling.enabled. When enabled, the
 # Deployment omits spec.replicas entirely so HPA owns scaling (avoids
