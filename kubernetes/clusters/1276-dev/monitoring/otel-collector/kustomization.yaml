@@ -3,10 +3,8 @@ kind: Kustomization
 
 namespace: monitoring
 
-# Dev tries collector changes first. Once they work, otel-collector-next replaces
-# otel-collector and this points back at it.
 resources:
-  - ../../../../bases/otel-collector-next
+  - ../../../../bases/otel-collector
 
 configMapGenerator:
   - name: otel-cluster-identity

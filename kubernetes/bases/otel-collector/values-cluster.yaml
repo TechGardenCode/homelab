@@ -146,6 +146,42 @@ config:
               - { source_labels: [__meta_kubernetes_namespace], target_label: namespace }
               - { source_labels: [__meta_kubernetes_pod_name], target_label: pod }
 
+          # State of deploys, certificates and secret syncs. No namespace or pod
+          # label is set from the target: these series carry the namespace of the
+          # app, certificate or secret itself. Finished pods stay listed for
+          # days, so only running ones are scraped. ArgoCD runs only in core.
+          - job_name: argocd
+            scrape_interval: 60s
+            scrape_timeout: 10s
+            kubernetes_sd_configs: [{ role: pod }]
+            relabel_configs:
+              - { source_labels: [__meta_kubernetes_pod_label_app_kubernetes_io_name, __meta_kubernetes_pod_phase], regex: argocd-application-controller;Running, action: keep }
+              - { source_labels: [__meta_kubernetes_pod_container_port_number], regex: "8082", action: keep }
+            metric_relabel_configs:
+              - { source_labels: [__name__], regex: argocd_app_info, action: keep }
+
+          - job_name: cert-manager
+            scrape_interval: 60s
+            scrape_timeout: 10s
+            kubernetes_sd_configs: [{ role: pod }]
+            relabel_configs:
+              - { source_labels: [__meta_kubernetes_pod_label_app_kubernetes_io_name, __meta_kubernetes_pod_phase], regex: cert-manager;Running, action: keep }
+              - { source_labels: [__meta_kubernetes_pod_container_port_number], regex: "9402", action: keep }
+            metric_relabel_configs:
+              - { source_labels: [__name__, condition], regex: "certmanager_certificate_(expiration|renewal)_timestamp_seconds;.*|certmanager_certificate_ready_status;True", action: keep }
+
+          # 1 while a secret syncs, 0 when it fails. After a restart of the
+          # operator, a secret has no row until its next sync.
+          - job_name: external-secrets
+            scrape_interval: 60s
+            scrape_timeout: 10s
+            kubernetes_sd_configs: [{ role: pod }]
+            relabel_configs:
+              - { source_labels: [__meta_kubernetes_pod_label_app_kubernetes_io_name, __meta_kubernetes_pod_phase], regex: external-secrets;Running, action: keep }
+              - { source_labels: [__meta_kubernetes_pod_container_port_number], regex: "8080", action: keep }
+            metric_relabel_configs:
+              - { source_labels: [__name__, condition, status], regex: externalsecret_status_condition;Ready;True, action: keep }
+
   service:
     pipelines:
       logs:
