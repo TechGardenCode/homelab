@@ -10,15 +10,3 @@ helmCharts:
     releaseName: step-ca
     valuesFile: values.yaml
     namespace: pki
-
-patches:
-  # The chart drops the StatefulSet's volume template, which Kubernetes can't
-  # change in place: ArgoCD deletes and recreates it. Remove after that sync.
-  - target:
-      kind: StatefulSet
-      name: step-ca-step-certificates
-    patch: |-
-      - op: add
-        path: /metadata/annotations
-        value:
-          argocd.argoproj.io/sync-options: Force=true,Replace=true
