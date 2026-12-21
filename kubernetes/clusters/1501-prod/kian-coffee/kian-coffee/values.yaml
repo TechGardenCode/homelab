@@ -50,3 +50,5 @@ emptyDirs:
     containerPath: /var/cache/nginx
   - name: nginx-run
     containerPath: /var/run
+networkPolicy:
+  enabled: true

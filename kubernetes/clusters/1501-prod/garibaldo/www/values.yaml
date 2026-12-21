@@ -19,3 +19,5 @@ httpRoute:
 gateway:
   public:
     enabled: true
+networkPolicy:
+  enabled: true

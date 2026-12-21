@@ -1,0 +1,8 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: storage
+spec:
+  endpointSelector: {}
+  egress:
+    - toEntities: [kube-apiserver]

@@ -23,3 +23,5 @@ resources:
 httpRoute:
   enabled: true
   hostname: wiki.1501.kian.sh
+networkPolicy:
+  enabled: true
