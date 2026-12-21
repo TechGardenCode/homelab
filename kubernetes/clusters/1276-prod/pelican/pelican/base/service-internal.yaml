@@ -11,6 +11,8 @@ metadata:
     external-dns.kubernetes.io/hostname: pelican.internal.kian.sh
 spec:
   type: LoadBalancer
+  # Keep the client's address: the panel's Cilium rule lets in only the Wings hosts.
+  externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/name: pelican
   ports:

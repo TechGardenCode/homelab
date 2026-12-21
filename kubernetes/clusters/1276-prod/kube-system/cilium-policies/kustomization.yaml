@@ -1,0 +1,7 @@
+# Dev's network rules that aren't per namespace. Namespace rules live in each <ns>/_namespace/.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../../bases/cilium-policies/baseline
+  - ../../../../bases/cilium-policies/cnpg

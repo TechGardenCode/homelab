@@ -51,3 +51,7 @@ emptyDirs:
     containerPath: /var/cache/nginx
   - name: nginx-run
     containerPath: /var/run
+
+# Cilium: in from the gateways only, nothing out.
+networkPolicy:
+  enabled: true
