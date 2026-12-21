@@ -1,0 +1,18 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: storage
+spec:
+  endpointSelector: {}
+  egress:
+    - toEntities: [kube-apiserver]
+    # cm-nas: the TrueNAS API and SSH (nfs-hdd controller), NFS (backup-folder mounts).
+    - toCIDR: [10.0.60.24/32]
+      toPorts:
+        - ports:
+            - port: "22"
+              protocol: TCP
+            - port: "80"
+              protocol: TCP
+            - port: "2049"
+              protocol: TCP

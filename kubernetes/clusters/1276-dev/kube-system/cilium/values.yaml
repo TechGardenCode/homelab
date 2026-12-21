@@ -1,0 +1,120 @@
+# Cilium on 1276-dev. Plan: kian.sh .ai/plans/homelab-isolation/cilium/.
+# The cluster's only network, and it replaces kube-proxy. Rules are enforced.
+
+cluster:
+  name: 1276-dev
+  id: 2
+upgradeCompatibility: "1.20"
+
+# Talos
+securityContext:
+  capabilities:
+    ciliumAgent: [CHOWN, KILL, NET_ADMIN, NET_RAW, IPC_LOCK, SYS_ADMIN, SYS_RESOURCE, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    cleanCiliumState: [NET_ADMIN, SYS_ADMIN, SYS_RESOURCE]
+cgroup:
+  autoMount:
+    enabled: false
+  hostRoot: /sys/fs/cgroup
+
+# Network. Flannel's VXLAN is on 4789, so Cilium's can stay on 8472.
+routingMode: tunnel
+tunnelProtocol: vxlan
+tunnelPort: 8472
+ipam:
+  mode: cluster-pool
+  operator:
+    clusterPoolIPv4PodCIDRList: ["10.201.0.0/16"]
+    clusterPoolIPv4MaskSize: 24
+kubeProxyReplacement: true
+# Talos KubePrism: the API on every node, so the agent doesn't need kube-proxy to find it.
+k8sServiceHost: localhost
+k8sServicePort: 7445
+bpf:
+  # Talos forwards cluster DNS to the host; BPF masquerading breaks that.
+  masquerade: false
+
+operator:
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+# Rules are enforced: anything they don't allow is dropped (DROPPED in Overwatch's `flows`).
+# Undo: set policyAuditMode back to true; the agents restart by themselves (rollOutCiliumPods).
+policyEnforcementMode: default
+policyAuditMode: false
+# Restart the agents when cilium-config changes: they read it only at start.
+rollOutCiliumPods: true
+
+# An agent restart pauses DNS for its node's pods once lookups go through it: one node at a time.
+updateStrategy:
+  rollingUpdate:
+    maxUnavailable: 1
+# No memory limit: an agent killed for memory stops new pods on its node.
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+
+envoy:
+  enabled: false
+
+prometheus:
+  enabled: true
+hubble:
+  metrics:
+    enabled: [dns, drop, flow, policy]
+  relay:
+    enabled: true
+  ui:
+    enabled: false
+  tls:
+    auto:
+      # Certificates made in the cluster, so a render is the same every time.
+      method: cronJob
+  # Flow lines for the OTel agent (kubernetes/bases/otel-collector), which sends them to Overwatch.
+  export:
+    dynamic:
+      enabled: true
+      config:
+        content:
+          - name: verdicts
+            filePath: /var/run/cilium/hubble/verdicts.log
+            includeFilters:
+              - verdict: [DROPPED, AUDIT, ERROR]
+            # Pods send IPv6 multicast (ff02::…) that an IPv4-only Cilium drops: noise.
+            excludeFilters:
+              - drop_reason_desc: [UNSUPPORTED_L3_PROTOCOL]
+            fieldMask: &mask [time, verdict, drop_reason_desc, traffic_direction, IP, l4, source.namespace, source.pod_name, source.labels,
+              destination.namespace, destination.pod_name, destination.labels, destination_names, policy_match_type, is_reply]
+            fileMaxSizeMb: 10
+            fileMaxBackups: 3
+          - name: connections
+            filePath: /var/run/cilium/hubble/connections.log
+            # One line per new TCP connection, and UDP other than DNS, to or from an app namespace. Infrastructure talking to
+            # itself (storage polling the NAS, operators, the gateway) repeats all day; dev's flows were 17% of its log rows with
+            # it. Blocked and would-be-blocked traffic is in the verdicts file regardless.
+            includeFilters:
+              - verdict: [FORWARDED]
+                reply: [false]
+                tcp_flags: [{SYN: true}]
+                source_pod: &apps [api/, techgarden-web/, wiki/, kian-coffee/, overwatch/, keycloak/, hausparty/, lfd/]
+              - verdict: [FORWARDED]
+                reply: [false]
+                tcp_flags: [{SYN: true}]
+                destination_pod: *apps
+              - verdict: [FORWARDED]
+                reply: [false]
+                protocol: [UDP]
+                source_pod: *apps
+              - verdict: [FORWARDED]
+                reply: [false]
+                protocol: [UDP]
+                destination_pod: *apps
+            # Left out: kubelet probes and other node traffic (85% of lines) and the collector's scrapes. Rules are written from
+            # the verdicts file, which keeps everything; this one only shows who talks to whom.
+            excludeFilters:
+              - protocol: [UDP]
+                destination_port: ["53"]
+              - source_label: ["reserved:host"]
+              - source_label: ["reserved:remote-node"]
+              - source_label: ["k8s:app.kubernetes.io/name=opentelemetry-collector"]
+            fieldMask: *mask
+            fileMaxSizeMb: 10
+            fileMaxBackups: 3

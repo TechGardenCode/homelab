@@ -16,9 +16,11 @@ metadata:
   namespace: kian-coffee
   annotations:
     dns.kian.sh/provider: internal
-    external-dns.alpha.kubernetes.io/hostname: db.kian-coffee.dev.kian.coffee
+    external-dns.kubernetes.io/hostname: db.kian-coffee.dev.kian.coffee
 spec:
   type: LoadBalancer
+  # Keep the client's own address, so network rules can name who may connect.
+  externalTrafficPolicy: Local
   ports:
     - port: 5432
       targetPort: 5432

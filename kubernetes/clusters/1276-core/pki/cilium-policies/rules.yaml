@@ -1,0 +1,29 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: step-issuer
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: step-issuer
+  egress:
+    # It reaches step-ca through the same-namespace rule.
+    - toEntities: [kube-apiserver]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: step-ca
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: step-certificates
+  ingress:
+    # The CA serves the LAN on 10.0.61.4:443 (ca.core.internal.kian.sh): dev's and prod's step-issuers (their pods
+    # leave with their node's address), and hosts. Its Service is externalTrafficPolicy Cluster, so callers can
+    # also arrive as another node. The CA's own provisioner keys decide who gets a certificate.
+    - fromEntities: [world, remote-node, host]
+      toPorts:
+        - ports:
+            - port: "9000"
+              protocol: TCP

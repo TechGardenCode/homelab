@@ -8,7 +8,7 @@ metadata:
     # carrying this provider annotation (--annotation-filter). Without it the
     # A record for pelican.internal.kian.sh is never published.
     dns.kian.sh/provider: internal
-    external-dns.alpha.kubernetes.io/hostname: pelican.internal.kian.sh
+    external-dns.kubernetes.io/hostname: pelican.internal.kian.sh
 spec:
   type: LoadBalancer
   selector:

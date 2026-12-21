@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/overwatch-api"
-  tag: "417b95bb0976d899bfadade31f3be062ff47b53b"
+  tag: "de01a88b54eef47d3c06ce172e2536fc8c97fbc6"
 imagePullSecrets: # ghcr-credentials ExternalSecret lives in ../overwatch-web
   - name: ghcr-credentials
 ports:
@@ -46,3 +46,22 @@ securityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop: [ALL]
+# Cilium rule: the gateway reaches the api. It reaches its database (same namespace), ClickHouse,
+# Keycloak through the internal gateway, and the internet for mail.
+networkPolicy:
+  enabled: true
+  internet: true
+  extraEgress:
+    - toCIDR: [10.0.60.162/32]
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-name: eg-internal
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP

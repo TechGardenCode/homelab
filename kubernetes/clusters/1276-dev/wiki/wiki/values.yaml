@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/wiki"
-  tag: "899e48824b19f105cfee5d7e5164851814277e7d"
+  tag: "5b234348b74f9f7905be5023e0400c41c32ab917"
 imagePullSecrets:
   - name: ghcr-credentials
 ports:
@@ -23,3 +23,14 @@ resources:
 httpRoute:
   enabled: true
   hostname: wiki.dev.kian.sh
+# Cilium rule: the gateway reaches the wiki; the deploy check (wiki/cilium-policies) too. Nothing out.
+networkPolicy:
+  enabled: true
+  extraIngress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: wiki-deploy-check
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP

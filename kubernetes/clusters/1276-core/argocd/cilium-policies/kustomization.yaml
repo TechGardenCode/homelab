@@ -1,0 +1,8 @@
+# ArgoCD's network rules. It runs here and deploys to every cluster, so a mistake here stops all deploys:
+# break-glass in kian.sh .ai/plans/homelab-isolation/cilium/04-core-prod-1501.md, task 1.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - rules.yaml
+  - ../../../../bases/cilium-policies/same-namespace

@@ -93,6 +93,20 @@ backendTrafficPolicy:
     # floor is 30 bytes; 1024 is the useful one.
     minContentLength: 1024
 
+# Cilium rules for this app (templates/cilium-network-policy.yaml). They only
+# add: the cluster baseline closes everything else. Derived without settings:
+# in from the gateway(s) the app is published on, to every port in `ports`;
+# out to its own database. Off until the cluster runs Cilium.
+networkPolicy:
+  enabled: false
+  # Out to the public internet on 443 only (0.0.0.0/0 minus private ranges).
+  internet: false
+  # Out to named sites: [{name: api.example.com}] or [{pattern: "*.example.com", port: 443}]
+  fqdns: []
+  # Cilium ingress/egress rules, copied as written.
+  extraIngress: []
+  extraEgress: []
+
 replicas: 1
 # HPA: opt-in per-app via autoscaling.enabled. When enabled, the
 # Deployment omits spec.replicas entirely so HPA owns scaling (avoids
@@ -163,7 +177,7 @@ database:
   mariadb:
     image:
       repository: mariadb
-      tag: "12.3.3@sha256:4aaf88b3106382c8c18e49f0cec60267be618fc22f858c4503afb2a2555afed3"
+      tag: "12.3.4@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba"
     backup:
       schedule: "0 4 * * *"
       image:
@@ -172,12 +186,12 @@ database:
   postgresql:
     image:
       repository: postgres
-      tag: "18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42"
+      tag: "18.7@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1"
     backup:
       schedule: "0 4 * * *"
       image:
         repository: prodrigestivill/postgres-backup-local
-        tag: "18@sha256:f70742ebe42b2277689b028d1fd15aa80f77cffa01da163cc9f85a6ff1866e7f"
+        tag: "18@sha256:4a064624e66d19e68fb8d457ffcfa562a38b2ca4e47f67a8cb6c54e92fb90db0"
 
 helper:
   image:

@@ -1,9 +1,9 @@
 # Keycloak — Topology & Operations
 
-**Live:** `keycloak` namespace · **official Keycloak Operator @ 26.6.3** · `quay.io/keycloak/keycloak:26.6.3`
+**Live:** `keycloak` namespace · **official Keycloak Operator @ 26.8.2** · `quay.io/keycloak/keycloak:26.8.2`
 · 2 replicas (prod) / 1 (dev) · serves `sso.techgarden.gg` (prod), `sso.dev.techgarden.gg` (dev)
 · external CNPG DB `keycloak-db`. Operator + CRDs are vendored per-cluster under
-`keycloak/keycloak/base/operator/` (pinned 26.6.3) and bundled into the `keycloak` app — sync-waves
+`keycloak/keycloak/base/operator/` (pinned 26.8.2) and bundled into the `keycloak` app — sync-waves
 order CRD/operator (wave 0) → `Keycloak` CR (wave 5); CRDs apply under the ApplicationSet's
 ServerSideApply. In-cluster service is now `keycloak-service:8080` (was `keycloak-http:80`).
 
@@ -64,9 +64,17 @@ default scopes. The `add-keycloak-client` skill emits this template (see §Audie
   is the *enforced* source of truth. All managed policies = `no-delete` (purely additive/update,
   never prunes — so minimal seeds can't drop Keycloak defaults). **Users are NOT managed**
   (stripped from seeds; they live in the DB + backups). Pinned
-  `adorsys/keycloak-config-cli:6.5.1-26.1.0` — newest adorsys tag (no 26.6-matched tag exists);
-  6.5.1 reconciles cleanly against the 26.6.3 server (verified Stage 4). Stays as the drift
-  reconciler — the operator's `KeycloakRealmImport` is create-only and never re-applies.
+  `adorsys/keycloak-config-cli:6.6.0-26.1.0` — newest adorsys tag (no 26.8-matched tag exists);
+  6.5.1 gets a 403 from 26.8 when it has roles to change, so the two move together. Stays as the
+  drift reconciler — the operator's `KeycloakRealmImport` is create-only and never re-applies.
+- **The import skips files it has already imported**, by checksum. After a server upgrade the hook
+  can also run before the new version is up. So run it once more by hand with the cache off:
+  copy the hook job, set `IMPORT_CACHE_ENABLED=false`, and check that it completes.
+- **`kc-admin-api`** (a client scope new in 26.8) must be in the default scopes of `admin-cli` and
+  `security-admin-console` wherever a seed lists those clients, which is only `kian-coffee`.
+  The import fails on a server that doesn't have the scope yet.
+- **Realm roles named `admin` are skipped** by config-cli 6.6.0 without an error. To manage one, see
+  `import.protected-roles.*`.
 - **Gotcha removed:** invalid `"openid"` entries in client `defaultClientScopes` were stripped —
   `--import-realm` silently ignored them, but config-cli does a strict client-scope lookup and
   NPEs on them.
@@ -108,6 +116,10 @@ default scopes. The `add-keycloak-client` skill emits this template (see §Audie
 > backup. config-cli (6.5.1-26.1.0) verified compatible with 26.6.3. Op note: the chart/operator
 > StatefulSet name clash self-resolves — ArgoCD prunes the old SS before the CR applies, so **no
 > manual `kubectl delete statefulset` was needed**.
+>
+> **26.8.2 (2026-12-20):** operator files, two new CRDs (OIDC and SAML clients) and config-cli 6.6.0,
+> on dev 2026-12-18 and then prod. The database change is one-way: going back means the dump taken
+> before the upgrade together with the old operator files.
 
 _See the upgrade/management plan: `.ai/plans/keycloak-operator-cutover/` (Stage 4) and
 `.ai/plans/tool-currency-upgrade/`. config-cli reconcile = Stage 2 ✅; onboarding skill = Stage 3 ✅

@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/kian.coffee"
-  tag: "19d2805ca9b73b0561baf2c73f832a2d3bbe9e26"
+  tag: "4c09e107afc61d5b885cba3f821b06a618bd98cf"
 ports:
   - name: main
     containerPort: 4000

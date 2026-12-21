@@ -1,0 +1,37 @@
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: baseline
+spec:
+  endpointSelector:
+    # Exists as well as NotIn: NotIn alone also matches Cilium's own health endpoints, which have no namespace.
+    matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: Exists
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: NotIn
+        values: [kube-system]
+  ingress:
+    # The OTel collectors scrape metrics from any pod.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: opentelemetry-collector
+    # The API server calls admission webhooks and proxies to pods.
+    - fromEntities: [kube-apiserver]
+  egress:
+    # DNS through CoreDNS only. The DNS rule makes every lookup visible by name, and is what lets
+    # namespace rules allow sites by name (toFQDNs).
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchPattern: "*"

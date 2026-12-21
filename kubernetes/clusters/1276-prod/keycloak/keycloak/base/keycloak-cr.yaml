@@ -1,7 +1,7 @@
 ---
 # Official Keycloak Operator CR — replaces the codecentric/keycloakx chart.
 # Points at the existing external CNPG keycloak-db (separate ArgoCD app, survives
-# this app). Server image is the operator's pinned default (26.6.3 via
+# this app). Server image is the operator's pinned default (26.8.2 via
 # RELATED_IMAGE_KEYCLOAK) — no spec.image, so the operator does its own augmented
 # build/start (no startOptimized footgun). sync-wave 5: applied after the CRD +
 # operator (wave 0) are Established/Healthy.
@@ -32,6 +32,15 @@ spec:
   additionalOptions:
     - name: metrics-enabled      # /metrics on the management port (9000), scraped by otel-cluster
       value: "true"
+    # Both limit the wait for a database that died without closing its connections.
+    # socketTimeout covers the readiness check. Every other query uses the
+    # transaction timeout (default 5m) instead, and waits it twice: once for the
+    # reply, once to close the connection. Schema upgrades have their own limit,
+    # transaction-setup-timeout (30m).
+    - name: db-url-properties
+      value: "?socketTimeout=30"
+    - name: transaction-default-timeout
+      value: "30s"
   serviceMonitor:
     enabled: false               # no Prometheus Operator; otel-cluster scrapes :9000
   proxy:
@@ -49,7 +58,7 @@ spec:
       memory: 2Gi
 
   # ── WS-05: TechGarden login + email theme ───────────────────────────────────
-  # KeycloakSpec @26.6.3 exposes no supported volume field, so podTemplate is the
+  # KeycloakSpec @26.8.2 exposes no supported volume field, so podTemplate is the
   # only way to get a ConfigMap into the pod. It is Tech Preview ("unsupported"),
   # accepted here because the operator is version-pinned and vendored in-repo
   # (base/operator/), so the merge semantics cannot shift under an unplanned
@@ -58,10 +67,10 @@ spec:
   # --optimized, which forces db/health/metrics build options into a Containerfile
   # and a Keycloak publish pipeline homelab does not have.
   #
-  # Mounting at /opt/keycloak/themes/techgarden/ shadows nothing: the 26.6.3 image
+  # Mounting at /opt/keycloak/themes/techgarden/ shadows nothing: the 26.8.2 image
   # ships only a README.md there, and the built-in base/keycloak/keycloak.v2
   # themes live inside
-  # /opt/keycloak/lib/lib/main/org.keycloak.keycloak-themes-26.6.3.jar — so the
+  # /opt/keycloak/lib/lib/main/org.keycloak.keycloak-themes-26.8.2.jar — so the
   # theme's parent=base keeps resolving.
   #
   # NOTHING REFERENCES THIS THEME YET. The prod techgarden realm is withheld from

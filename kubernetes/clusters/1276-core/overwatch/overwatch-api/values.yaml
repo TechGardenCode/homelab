@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/overwatch-api"
-  tag: "e11d0cca079b28811dbf88503cc404a38a51ec82"
+  tag: "f10dfa1b9ac90a90363ae864a679fb63a1adea3b"
 imagePullSecrets: # ghcr-credentials ExternalSecret lives in ../overwatch-web
   - name: ghcr-credentials
 ports:
@@ -29,6 +29,8 @@ envs:
   - OVERWATCH_CLICKHOUSE_URL: "http://10.0.60.162:8123"
   - OVERWATCH_CLICKHOUSE_USER: "overwatch_ro"
   - OVERWATCH_CLICKHOUSE_DATABASE: "otel"
+  # Base for links in alert notifications (Discord); empty = no link.
+  - OVERWATCH_PUBLIC_URL: "https://overwatch.kian.sh"
 secretEnvs:
   - SPRING_DATASOURCE_PASSWORD: "pg-password"
   - OVERWATCH_CLICKHOUSE_PASSWORD: "clickhouse-password"
@@ -45,3 +47,15 @@ securityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop: [ALL]
+
+# Network rules (Cilium): in from its gateway; out to ClickHouse and to Keycloak for login token checks.
+networkPolicy:
+  enabled: true
+  fqdns:
+    - name: sso.techgarden.gg
+  extraEgress:
+    - toCIDR: [10.0.60.162/32]
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP

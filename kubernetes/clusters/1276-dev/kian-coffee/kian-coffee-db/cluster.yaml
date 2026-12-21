@@ -5,20 +5,34 @@ metadata:
   name: kian-coffee-db
   namespace: kian-coffee
 spec:
-  instances: 1
+  instances: 2
+
+  # Updates hand the main role to another copy first, and a copy stops without
+  # waiting for apps to disconnect. With "restart" and the old 180 s wait, the
+  # operator update on 2026-12-20 kept each database closed for ~3 minutes.
+  primaryUpdateMethod: switchover
+  smartShutdownTimeout: 0
+
+  # Each copy lives on its own node's disk, so they must be on different nodes.
+  affinity:
+    podAntiAffinityType: required
 
   enableSuperuserAccess: true
   superuserSecret:
     name: kian-coffee-db-superuser
 
   postgresql:
+    parameters:
+      # How much change log to keep for a copy that's away. Without a limit it
+      # would fill the node's disk.
+      max_slot_wal_keep_size: 2GB
     pg_hba:
       - host all postgres all scram-sha-256
       - host all all all scram-sha-256
 
   storage:
     size: 5Gi
-    storageClass: freenas-iscsi-ssd-csi
+    storageClass: local-ssd
 
   bootstrap:
     initdb:

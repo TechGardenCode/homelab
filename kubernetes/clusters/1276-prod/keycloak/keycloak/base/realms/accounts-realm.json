@@ -134,5 +134,15 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true
     }
+  ],
+  "users": [
+    {
+      "username": "service-account-overwatch-machine",
+      "enabled": true,
+      "serviceAccountClientId": "overwatch-machine",
+      "realmRoles": [
+        "infra-admin"
+      ]
+    }
   ]
 }
