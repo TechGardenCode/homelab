@@ -1,6 +1,5 @@
 # Cilium on 1276-core. Plan: kian.sh .ai/plans/homelab-isolation/cilium/.
-# This first version runs beside Flannel and changes nothing (Cilium's migration guide, as on dev);
-# nodes move to it one at a time.
+# The cluster's only network, and it replaces kube-proxy. Rules only log for now (policyAuditMode).
 
 cluster:
   name: 1276-core
@@ -26,26 +25,21 @@ ipam:
   operator:
     clusterPoolIPv4PodCIDRList: ["10.200.0.0/16"]
     clusterPoolIPv4MaskSize: 24
-kubeProxyReplacement: false
+kubeProxyReplacement: true
+# Talos KubePrism: the API on every node, so the agent doesn't need kube-proxy to find it.
+k8sServiceHost: localhost
+k8sServicePort: 7445
 bpf:
   # Talos forwards cluster DNS to the host; BPF masquerading breaks that.
   masquerade: false
-  # Migration only: lets Flannel and Cilium pods reach each other.
-  hostLegacyRouting: true
-# Migration only (removed when the last node has moved).
-cni:
-  customConf: true
-  uninstall: false
 
 operator:
   replicas: 1
   resources:
     requests: {cpu: 50m, memory: 128Mi}
-  # Migration only: don't restart pods still on Flannel.
-  unmanagedPodWatcher:
-    restart: false
-# Migration: no rule does anything yet.
-policyEnforcementMode: never
+# Rules log what they would block (AUDIT in Overwatch's `flows`) and block nothing, until plan 03 task 6.
+policyEnforcementMode: default
+policyAuditMode: true
 # Restart the agents when cilium-config changes: they read it only at start.
 rollOutCiliumPods: true
 
