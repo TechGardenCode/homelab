@@ -1,0 +1,57 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: db-operators
+spec:
+  endpointSelector: {}
+  egress:
+    - toEntities: [kube-apiserver]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cloudnative-pg
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: cloudnative-pg
+  egress:
+    # Status checks on every database pod, in any namespace.
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/podRole: instance
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+  ingress:
+    # The API server calls the webhook. From another node it arrives as remote-node, not kube-apiserver.
+    - fromEntities: [kube-apiserver, remote-node]
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: dragonfly-operator
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: dragonfly-operator
+  egress:
+    # Admin port of every Dragonfly instance (none at 1501 yet).
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: dragonfly
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+      toPorts:
+        - ports:
+            - port: "9999"
+              protocol: TCP
