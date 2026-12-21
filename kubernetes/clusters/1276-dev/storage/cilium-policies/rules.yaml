@@ -18,11 +18,3 @@ spec:
               protocol: TCP
             - port: "3260"
               protocol: TCP
-    # nas-recovery installs its tools at each run.
-    - toFQDNs:
-        # Pattern: dl-cdn is a CNAME, and the lookups show up under the target name.
-        - matchPattern: "*.alpinelinux.org"
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
