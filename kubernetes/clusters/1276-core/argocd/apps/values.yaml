@@ -269,6 +269,8 @@ applicationsets:
             - path: "kubernetes/clusters/1276-core/cert-manager/*"
             # Cilium (kian.sh .ai/plans/homelab-isolation/cilium/).
             - path: "kubernetes/clusters/1276-core/kube-system/*"
+            # The namespace comes from shared/db-operators; this folder holds only core's network rules.
+            - path: "kubernetes/clusters/1276-core/db-operators/*"
     template:
       metadata:
         name: "1276-core.{{path[3]}}.{{path.basenameNormalized}}"

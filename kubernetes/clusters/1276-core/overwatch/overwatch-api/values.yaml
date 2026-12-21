@@ -47,3 +47,15 @@ securityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop: [ALL]
+
+# Network rules (Cilium): in from its gateway; out to ClickHouse and to Keycloak for login token checks.
+networkPolicy:
+  enabled: true
+  fqdns:
+    - name: sso.techgarden.gg
+  extraEgress:
+    - toCIDR: [10.0.60.162/32]
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP

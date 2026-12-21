@@ -1,0 +1,7 @@
+# Overwatch: its database and backup are reached within the namespace. The api and web write theirs in their values.yaml (networkPolicy).
+# Plan: kian.sh .ai/plans/homelab-isolation/cilium/04-core-prod-1501.md, task 1.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../../bases/cilium-policies/same-namespace
