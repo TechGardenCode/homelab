@@ -21,3 +21,7 @@ httpRoute:
 gateway:
   public:
     enabled: true
+
+# Cilium: in from the gateways only, nothing out.
+networkPolicy:
+  enabled: true

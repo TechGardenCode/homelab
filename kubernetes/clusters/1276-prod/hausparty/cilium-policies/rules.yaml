@@ -1,0 +1,13 @@
+# The app, its database, pooler and Redis talk to each other (all off today: no replicas, cron jobs suspended).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: same-namespace
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - {}
+  egress:
+    - toEndpoints:
+        - {}

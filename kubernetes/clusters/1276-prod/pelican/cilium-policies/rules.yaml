@@ -1,0 +1,13 @@
+# The panel, its database, Redis and backups talk to each other. The panel's own rule (generic-service values) adds the rest.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: same-namespace
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - {}
+  egress:
+    - toEndpoints:
+        - {}

@@ -23,3 +23,7 @@ resources:
 httpRoute:
   enabled: true
   hostname: wiki.kian.sh
+
+# Cilium: in from the gateways only, nothing out.
+networkPolicy:
+  enabled: true

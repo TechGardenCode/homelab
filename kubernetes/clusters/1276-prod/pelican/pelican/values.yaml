@@ -61,3 +61,23 @@ secretEnvs:
     DB_PASSWORD: db-password
     APP_KEY: app-key
     REDIS_PASSWORD: redis-password
+
+# Cilium: in from the gateways (chart) and the Wings hosts; out to Wings through Nginx Proxy Manager and the internet
+# (game eggs, updates). The database, Redis and backups: same-namespace rule in ../cilium-policies.
+networkPolicy:
+  enabled: true
+  internet: true
+  extraIngress:
+    # Wings calls the panel's API through pelican-internal (externalTrafficPolicy: Local keeps their addresses).
+    - fromCIDR: [10.0.80.16/32, 10.0.80.18/32]
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+  extraEgress:
+    # Wings, through Nginx Proxy Manager on rpi-n1.
+    - toCIDR: [10.0.60.16/32]
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

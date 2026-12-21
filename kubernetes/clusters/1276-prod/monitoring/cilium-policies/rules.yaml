@@ -1,0 +1,16 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: monitoring
+spec:
+  endpointSelector: {}
+  egress:
+    - toEntities: [kube-apiserver]
+    # Scrapes: pods, nodes, kubelet.
+    - toEntities: [cluster, host, remote-node]
+    # Overwatch's OTLP endpoint.
+    - toCIDR: [10.0.60.162/32]
+      toPorts:
+        - ports:
+            - port: "4317"
+              protocol: TCP
