@@ -161,9 +161,6 @@ applicationsets:
           revision: main
           directories:
             - path: "kubernetes/clusters/shared/**/*"
-            # Hardcoded to 1276's NAS.
-            - path: "kubernetes/clusters/shared/storage/nas-recovery"
-              exclude: true
             - path: "kubernetes/clusters/1501-prod/**/*"
     template:
       metadata:

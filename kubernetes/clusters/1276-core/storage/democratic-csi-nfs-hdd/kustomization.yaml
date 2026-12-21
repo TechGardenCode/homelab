@@ -3,7 +3,6 @@ kind: Kustomization
 
 resources:
   - base/externalsecret.yaml
-  - base/test-nfs.yaml
 
 helmCharts:
   - repo: https://democratic-csi.github.io/charts/
