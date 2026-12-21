@@ -9,7 +9,7 @@ namespace: storage
 
 resources:
   # renovate: datasource=github-releases depName=rancher/local-path-provisioner
-  - https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.38/deploy/local-path-storage.yaml
+  - https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.39/deploy/local-path-storage.yaml
 
 patches:
   # The namespace comes from ../_namespace.
