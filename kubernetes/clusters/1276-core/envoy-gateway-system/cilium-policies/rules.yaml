@@ -37,6 +37,12 @@ spec:
       app.kubernetes.io/name: gateway-helm
   egress:
     - toEntities: [kube-apiserver]
+    # The controller reads Keycloak's OIDC settings for core's login policies (sso.techgarden.gg, prod's internal gateway).
+    - toCIDR: [10.0.62.2/32]
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
   ingress:
     # The API server calls the webhook. From another node it arrives as remote-node, not kube-apiserver.
     - fromEntities: [kube-apiserver, remote-node]
