@@ -33,3 +33,7 @@ securityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop: [ALL]
+
+# Network rules (Cilium): in from its gateway only; nothing out.
+networkPolicy:
+  enabled: true

@@ -1,0 +1,27 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: etcd-snapshot
+spec:
+  endpointSelector: {}
+  egress:
+    # It downloads talosctl from GitHub's releases at every run.
+    - toFQDNs:
+        - matchName: github.com
+        - matchName: release-assets.githubusercontent.com
+        - matchName: objects.githubusercontent.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # The Talos API on core's nodes and their VIP (10.0.60.130).
+    - toEntities: [host, remote-node]
+      toPorts:
+        - ports:
+            - port: "50000"
+              protocol: TCP
+    - toCIDR: [10.0.60.130/32]
+      toPorts:
+        - ports:
+            - port: "50000"
+              protocol: TCP

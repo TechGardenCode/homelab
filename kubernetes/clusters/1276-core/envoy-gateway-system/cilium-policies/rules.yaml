@@ -1,0 +1,64 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-proxies
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: envoy
+  ingress:
+    # Clients outside the cluster, and pods going out through the gateway's own address.
+    - fromEntities: [world, cluster]
+      toPorts:
+        - ports:
+            - port: "10080"
+              protocol: TCP
+            - port: "10443"
+              protocol: TCP
+            - port: "8443"
+              protocol: TCP
+  egress:
+    # The backends.
+    - toEntities: [cluster]
+    # OIDC login and token checks for core's sites (argocd, overwatch): Keycloak at sso.techgarden.gg, prod's internal gateway.
+    - toCIDR: [10.0.62.2/32]
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-gateway
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: gateway-helm
+  egress:
+    - toEntities: [kube-apiserver]
+    # The controller reads Keycloak's OIDC settings for core's login policies (sso.techgarden.gg, prod's internal gateway).
+    - toCIDR: [10.0.62.2/32]
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+  ingress:
+    # The API server calls the webhook. From another node it arrives as remote-node, not kube-apiserver.
+    - fromEntities: [kube-apiserver, remote-node]
+      toPorts:
+        - ports:
+            - port: "9443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-gateway-certgen
+spec:
+  # The chart's certificate job (a sync hook) writes its secrets through the API.
+  endpointSelector:
+    matchLabels:
+      app: certgen
+  egress:
+    - toEntities: [kube-apiserver]
