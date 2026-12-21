@@ -270,6 +270,8 @@ applicationsets:
             # explicitly, so a new top-level dir must be added here or its
             # app is pruned.
             - path: "kubernetes/clusters/1276-core/cert-manager/*"
+            # Cilium (kian.sh .ai/plans/homelab-isolation/cilium/).
+            - path: "kubernetes/clusters/1276-core/kube-system/*"
     template:
       metadata:
         name: "1276-core.{{path[3]}}.{{path.basenameNormalized}}"
