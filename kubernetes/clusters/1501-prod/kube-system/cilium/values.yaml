@@ -1,5 +1,5 @@
 # Cilium on 1501-prod. Plan: kian.sh .ai/plans/homelab-isolation/cilium/.
-# The cluster's only network, and it replaces kube-proxy. Rules only log for now (policyAuditMode).
+# The cluster's only network, and it replaces kube-proxy. Rules are enforced.
 
 cluster:
   name: 1501-prod
@@ -37,9 +37,10 @@ operator:
   replicas: 1
   resources:
     requests: {cpu: 50m, memory: 128Mi}
-# Rules log what they would block (AUDIT in Overwatch's `flows`) and block nothing, until plan 03 task 6.
+# Rules are enforced: anything they don't allow is dropped (DROPPED in Overwatch's `flows`).
+# Undo: set policyAuditMode back to true; the agents restart by themselves (rollOutCiliumPods).
 policyEnforcementMode: default
-policyAuditMode: true
+policyAuditMode: false
 # Restart the agents when cilium-config changes: they read it only at start.
 rollOutCiliumPods: true
 
@@ -77,9 +78,10 @@ hubble:
             filePath: /var/run/cilium/hubble/verdicts.log
             includeFilters:
               - verdict: [DROPPED, AUDIT, ERROR]
-            # Pods send IPv6 multicast (ff02::…) that an IPv4-only Cilium drops: noise.
+            # Pods send IPv6 multicast (ff02::…) that an IPv4-only Cilium drops: noise. 1501's VM NICs also receive the LAN's
+            # VLAN-tagged broadcasts, which Cilium drops as VLAN_FILTERED: about 2 million rows a day, none of them pod traffic.
             excludeFilters:
-              - drop_reason_desc: [UNSUPPORTED_L3_PROTOCOL]
+              - drop_reason_desc: [UNSUPPORTED_L3_PROTOCOL, VLAN_FILTERED]
             fieldMask: &mask [time, verdict, drop_reason_desc, traffic_direction, IP, l4, source.namespace, source.pod_name, source.labels,
               destination.namespace, destination.pod_name, destination.labels, destination_names, policy_match_type, is_reply]
             fileMaxSizeMb: 10
