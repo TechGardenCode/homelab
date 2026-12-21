@@ -1,5 +1,5 @@
 # Cilium on 1276-prod. Plan: kian.sh .ai/plans/homelab-isolation/cilium/.
-# The cluster's only network, and it replaces kube-proxy. Rules only log for now (policyAuditMode).
+# The cluster's only network, and it replaces kube-proxy. Rules are enforced.
 
 cluster:
   name: 1276-prod
@@ -37,9 +37,10 @@ operator:
   replicas: 1
   resources:
     requests: {cpu: 50m, memory: 128Mi}
-# Rules log what they would block (AUDIT in Overwatch's `flows`) and block nothing, until plan 03 task 6.
+# Rules are enforced: anything they don't allow is dropped (DROPPED in Overwatch's `flows`).
+# Undo: set policyAuditMode back to true; the agents restart by themselves (rollOutCiliumPods).
 policyEnforcementMode: default
-policyAuditMode: true
+policyAuditMode: false
 # Restart the agents when cilium-config changes: they read it only at start.
 rollOutCiliumPods: true
 
