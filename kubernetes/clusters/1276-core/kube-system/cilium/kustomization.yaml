@@ -9,10 +9,7 @@ helmCharts:
     valuesFile: values.yaml
     namespace: kube-system
 
-resources:
-  - cilium-node-config.yaml
-
-# Patches, not commonAnnotations, so the second one wins for the node config.
+# A patch, not commonAnnotations: it keeps working when a resource brings its own sync-options.
 patches:
   # The cluster's network: ArgoCD must never delete it, even if this folder goes away.
   - target: {name: ".*"}
@@ -23,12 +20,3 @@ patches:
         name: _
         annotations:
           argocd.argoproj.io/sync-options: Prune=false,Delete=false
-  # Its CRD doesn't exist until the operator starts: let the first sync skip it and retry.
-  - target: {kind: CiliumNodeConfig, name: cilium-default}
-    patch: |-
-      apiVersion: cilium.io/v2
-      kind: CiliumNodeConfig
-      metadata:
-        name: cilium-default
-        annotations:
-          argocd.argoproj.io/sync-options: Prune=false,Delete=false,SkipDryRunOnMissingResource=true
