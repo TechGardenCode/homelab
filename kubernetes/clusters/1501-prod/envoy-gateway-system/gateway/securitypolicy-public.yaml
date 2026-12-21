@@ -15,7 +15,9 @@ spec:
         action: Allow
         principal:
           clientCIDRs:
+            # Flannel's range until the move to Cilium ends, then Cilium's alone.
             - "10.244.0.0/16"
+            - "10.203.0.0/16"
       - name: allow-vps-wireguard
         action: Allow
         principal:
