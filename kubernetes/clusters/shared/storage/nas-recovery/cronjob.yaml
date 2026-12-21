@@ -21,13 +21,13 @@ spec:
           serviceAccountName: nas-recovery
           containers:
             - name: nas-recovery
-              # kubectl, jq, curl and nc come with the image: no downloads at run time.
-              image: alpine/k8s:1.37.4
+              image: alpine:3.25
               command: ["/bin/sh", "-c"]
               args:
                 - |
                   set -eu
 
+                  apk add --no-cache -q kubectl jq > /dev/null 2>&1
 
                   log() { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] $*"; }
 
