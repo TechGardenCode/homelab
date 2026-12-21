@@ -69,19 +69,3 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: keycloak-jobs
-spec:
-  endpointSelector: {}
-  egress:
-    # The realm export job installs curl and jq at each run.
-    - toFQDNs:
-        # Pattern: dl-cdn is a CNAME, and the lookups show up under the target name.
-        - matchPattern: "*.alpinelinux.org"
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
