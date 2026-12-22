@@ -48,11 +48,12 @@ securityContext:
   capabilities:
     drop: [ALL]
 
-# Network rules (Cilium): in from its gateway; out to ClickHouse and to Keycloak for login token checks.
+# Network rules (Cilium): in from its gateway; out to ClickHouse, to Keycloak for login token checks, and to Discord for alerts.
 networkPolicy:
   enabled: true
   fqdns:
     - name: sso.techgarden.gg
+    - name: discord.com
   extraEgress:
     - toCIDR: [10.0.60.162/32]
       toPorts:
