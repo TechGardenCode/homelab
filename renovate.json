@@ -4,7 +4,7 @@
   "platformAutomerge": false,
   "labels": ["manual-review"],
   "schedule": ["before 6am every weekday"],
-  "minimumReleaseAge": "3 days",
+  "minimumReleaseAge": "7 days",
   "prConcurrentLimit": 20,
   "prHourlyLimit": 0,
 
@@ -47,7 +47,7 @@
       "automergeType": "pr"
     },
     {
-      "description": "Docker digest updates carry no release timestamp, so timestamp-required parks them forever (renovate/stability-days stays pending, e.g. #301). Same tag, rebuilt image: let them through; tag updates keep the 3-day bake",
+      "description": "Docker digest updates carry no release timestamp, so timestamp-required parks them forever (renovate/stability-days stays pending, e.g. #301). Same tag, rebuilt image: let them through; tag updates keep the 7-day bake",
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["digest"],
       "minimumReleaseAgeBehaviour": "timestamp-optional"
