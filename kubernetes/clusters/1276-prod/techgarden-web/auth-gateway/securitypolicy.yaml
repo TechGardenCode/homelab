@@ -36,7 +36,7 @@
 # a copied clientCIDRs block would also apply on eg-internal and deny every LAN
 # client (the allowlist permits only pod, VPS-wireguard and Cloudflare ranges).
 # It would look healthy from an in-cluster probe — pod IPs are inside
-# 10.244.0.0/16 — and break internal access silently. The merge also restores
+# 10.202.0.0/16 — and break internal access silently. The merge also restores
 # CORS on these routes from internal-security-policy, which the dev twin
 # currently loses by replacing it.
 # ---------------------------------------------------------------------------
