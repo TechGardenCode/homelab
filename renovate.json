@@ -2,6 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "platformAutomerge": false,
+  "labels": ["manual-review"],
   "schedule": ["before 6am every weekday"],
   "minimumReleaseAge": "3 days",
   "prConcurrentLimit": 20,
@@ -32,6 +33,7 @@
       "matchDatasources": ["helm"],
       "matchUpdateTypes": ["patch"],
       "matchFileNames": ["kubernetes/clusters/1276-dev/**", "kubernetes/clusters/1276-core/**"],
+      "labels": [],
       "automerge": true,
       "automergeType": "pr"
     },
@@ -40,6 +42,7 @@
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["patch"],
       "matchFileNames": ["kubernetes/clusters/1276-dev/**", "kubernetes/clusters/1276-core/**"],
+      "labels": [],
       "automerge": true,
       "automergeType": "pr"
     },
@@ -53,6 +56,7 @@
       "description": "Auto-merge digest updates for base images — dev/core only; prod and shared/** need owner review",
       "matchUpdateTypes": ["digest", "pin"],
       "matchFileNames": ["kubernetes/clusters/1276-dev/**", "kubernetes/clusters/1276-core/**"],
+      "labels": [],
       "automerge": true,
       "automergeType": "pr",
       "groupName": "base-image-digests"

@@ -21,29 +21,58 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           MAX_AGE_DAYS: "14"
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_USER_ID: ${{ vars.DISCORD_USER_ID }}
         run: |
           set -euo pipefail
           # Renovate's prConcurrentLimit; its built-in default is 10 when unset.
           limit=$(jq '.prConcurrentLimit // 10' renovate.json)
           prs=$(gh pr list --repo "$REPO" --state open --limit 200 \
-                  --json number,title,createdAt,author)
-          # Only dependency PRs count: Renovate's own and promotion PRs.
-          deps=$(jq '[.[] | select(.author.login == "app/renovate" or (.title | startswith("promote:")))]' <<<"$prs")
-          renovate_open=$(jq '[.[] | select(.author.login == "app/renovate")] | length' <<<"$deps")
+                  --json number,title,createdAt,author,labels,isCrossRepository)
+          renovate_open=$(jq '[.[] | select(.author.login == "app/renovate")] | length' <<<"$prs")
           cutoff=$(( $(date -u +%s) - MAX_AGE_DAYS * 86400 ))
+          # Only what waits for a person can be stale. An update that merges itself waits for no one.
           stale=$(jq -r --argjson cutoff "$cutoff" \
-            '.[] | select((.createdAt | fromdateiso8601) < $cutoff)
-                 | "#\(.number) \(.createdAt[0:10]) \(.title)"' <<<"$deps")
+            '.[] | select(any(.labels[]; .name == "manual-review") or ((.title | startswith("promote:")) and (.isCrossRepository | not)))
+                 | select((.createdAt | fromdateiso8601) < $cutoff)
+                 | "#\(.number) \(.createdAt[0:10]) \(.title)"' <<<"$prs")
 
           fail=0
+          why=()
+          listed=$stale
           if [ -n "$stale" ]; then
             while IFS= read -r line; do echo "::warning::stale: $line"; done <<<"$stale"
-            echo "::error::$(wc -l <<<"$stale" | tr -d ' ') dependency PR(s) older than ${MAX_AGE_DAYS} days: the queue has stalled"
+            why+=("$(wc -l <<<"$stale" | tr -d ' ') dependency PR(s) older than ${MAX_AGE_DAYS} days: the queue has stalled")
             fail=1
           fi
           if [ "$limit" -gt 0 ] && [ "$renovate_open" -ge "$limit" ]; then
-            echo "::error::${renovate_open} open Renovate PRs >= prConcurrentLimit ${limit}: Renovate has stopped opening new PRs"
+            why+=("${renovate_open} open Renovate PRs >= prConcurrentLimit ${limit}: Renovate has stopped opening new PRs")
+            # These fill the limit, so name them too, each PR once.
+            open=$(jq -r '.[] | select(.author.login == "app/renovate") | "#\(.number) \(.createdAt[0:10]) \(.title)"' <<<"$prs")
+            listed=$(printf '%s\n' "$stale" "$open" | awk 'NF && !seen[$0]++')
             fail=1
           fi
           echo "renovate open: ${renovate_open}/${limit}, stale: $(grep -c . <<<"$stale" || true)"
-          exit "$fail"
+          [ "$fail" = 1 ] || exit 0
+          for line in "${why[@]}"; do echo "::error::$line"; done
+          : "${DISCORD_WEBHOOK:?is empty}"
+          # Titles are anyone's text: a backslash stops Discord reading them as markdown, a tag or a link.
+          # Only the ID in allowed_mentions can be tagged. Discord takes 2000 characters.
+          url="https://github.com/${REPO}/pulls"
+          body=$(printf '%s\n' "${why[@]}" "$listed" | jq -Rsc --arg tag "$DISCORD_USER_ID" --arg url "$url" '
+            def plain: .[0:200] | gsub("(?<c>[\\\\`*_~|<>\\[\\]@#]|:(?=//))"; "\\\(.c)");
+            # Discord counts a character above U+FFFF as two.
+            def size: explode | map(if . > 65535 then 2 else 1 end) | add;
+            [split("\n")[] | select(. != "") | plain] as $lines
+            | (if $tag == "" then "" else "<@\($tag)> " end) as $hello
+            | first(range($lines | length; -1; -1) as $n
+                | $hello + ($lines[:$n]
+                    + (if $n < ($lines | length) then ["And \(($lines | length) - $n) more."] else [] end)
+                    + [$url] | join("\n"))
+                | select(size <= 2000))
+            | {content: ., flags: 4,
+               allowed_mentions: (if $tag == "" then {parse: []} else {users: [$tag]} end)}')
+          curl -sS --fail --location --post301 --post302 --max-time 30 --retry 3 --retry-max-time 120 \
+            --json "$body" "$DISCORD_WEBHOOK" >/dev/null || { echo "::error::Discord didn't take the message"; exit 1; }
+          : "${DISCORD_USER_ID:?is missing, so nobody was tagged}"
+          exit 1
