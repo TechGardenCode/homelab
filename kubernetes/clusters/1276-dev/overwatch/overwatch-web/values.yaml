@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/overwatch-web"
-  tag: "1dcedd8ad61bf63315274e97bfacc980403d809c"
+  tag: "13c65673a674684bb471c04f521ac76e99f944c8"
 imagePullSecrets:
   - name: ghcr-credentials
 ports:
