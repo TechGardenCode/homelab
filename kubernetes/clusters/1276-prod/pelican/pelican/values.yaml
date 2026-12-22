@@ -22,8 +22,7 @@ httpRoute:
   hostname: pelican.techgarden.gg
 gateway:
   public:
-    enabled: true
-    tunnelTarget: 9221faf4-41f8-4aa6-9cbc-1b757c2a2c07.cfargotunnel.com
+    enabled: false  # only the API, for the VPS: base/httproute-edge.yaml
 
 resources:
   requests:
@@ -68,6 +67,15 @@ networkPolicy:
   enabled: true
   internet: true
   extraIngress:
+    # The chart only lets in gateways it makes a route for; base/httproute-edge.yaml is on eg-public.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-name: eg-public
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
     # Wings calls the panel's API through pelican-internal (externalTrafficPolicy: Local keeps their addresses).
     - fromCIDR: [10.0.80.16/32, 10.0.80.18/32]
       toPorts:
