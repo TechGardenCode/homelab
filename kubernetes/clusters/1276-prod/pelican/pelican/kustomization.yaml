@@ -3,6 +3,8 @@ kind: Kustomization
 
 resources:
   - base/externalsecret.yaml
+  - base/httproute-edge.yaml
+  - base/securitypolicy-edge.yaml
   - base/service-internal.yaml
 
 helmGlobals:
