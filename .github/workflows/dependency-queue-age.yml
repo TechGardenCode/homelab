@@ -28,12 +28,12 @@ jobs:
           # Renovate's prConcurrentLimit; its built-in default is 10 when unset.
           limit=$(jq '.prConcurrentLimit // 10' renovate.json)
           prs=$(gh pr list --repo "$REPO" --state open --limit 200 \
-                  --json number,title,createdAt,author,labels)
+                  --json number,title,createdAt,author,labels,isCrossRepository)
           renovate_open=$(jq '[.[] | select(.author.login == "app/renovate")] | length' <<<"$prs")
           cutoff=$(( $(date -u +%s) - MAX_AGE_DAYS * 86400 ))
           # Only what waits for a person can be stale. An update that merges itself waits for no one.
           stale=$(jq -r --argjson cutoff "$cutoff" \
-            '.[] | select(any(.labels[]; .name == "manual-review") or (.title | startswith("promote:")))
+            '.[] | select(any(.labels[]; .name == "manual-review") or ((.title | startswith("promote:")) and (.isCrossRepository | not)))
                  | select((.createdAt | fromdateiso8601) < $cutoff)
                  | "#\(.number) \(.createdAt[0:10]) \(.title)"' <<<"$prs")
 
