@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/overwatch-web"
-  tag: "f10dfa1b9ac90a90363ae864a679fb63a1adea3b"
+  tag: "13c65673a674684bb471c04f521ac76e99f944c8"
 imagePullSecrets:
   - name: ghcr-credentials
 ports:
@@ -33,7 +33,6 @@ securityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop: [ALL]
-
 # Network rules (Cilium): in from its gateway only; nothing out.
 networkPolicy:
   enabled: true
