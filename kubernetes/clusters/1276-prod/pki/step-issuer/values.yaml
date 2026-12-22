@@ -1,3 +1,6 @@
+serviceAccount:
+  create: true
+
 stepClusterIssuer:
   create: true
   caUrl: https://ca.core.internal.kian.sh
