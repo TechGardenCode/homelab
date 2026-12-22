@@ -23,8 +23,8 @@ For routine changes:
 
 ```sh
 # From the parent kian.sh repo, not this one
-kubectl --context 1276-dev -n <namespace> get pods,httproute
-kubectl --context 1276-dev logs -n <namespace> -l app=<app> --tail=50
+kubectl --context admin@talos-dev -n <namespace> get pods,httproute
+kubectl --context admin@talos-dev logs -n <namespace> -l app.kubernetes.io/name=<app> --tail=50
 ```
 
 For anything non-trivial, hit the dev URL and exercise the code path that changed.

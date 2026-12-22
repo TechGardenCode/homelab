@@ -33,18 +33,19 @@ ArgoCD webhook delivery from `homelab` failed. Check:
 
 1. Does the image actually exist in GHCR?  `crane manifest ghcr.io/techgardencode/<app>:<tag>` or the GH UI.
 2. Did the writer (`update-image-tag.yml`) commit the right tag? Check the values file at the cluster path, and the latest writer run log for the app's candidate sha.
-3. Registry pull secret present in the namespace? `kubectl -n <ns> get sa default -o yaml | grep imagePullSecrets`.
+3. For a private image, is the pull secret set and present? `kubectl -n <ns> get deploy <app> -o jsonpath='{.spec.template.spec.imagePullSecrets}'`, then `kubectl -n <ns> get secret`.
 
 ### `CrashLoopBackOff`
 
 1. Logs: `kubectl -n <ns> logs <pod> --previous` (the `--previous` matters because the current container is already restarting).
 2. If the app tries to reach a DB or external service, check the `ExternalSecret` has synced: `kubectl -n <ns> get externalsecret,secret`. A `SecretSyncedError` means Bitwarden Secrets Manager can't reach the key.
 3. Migration failure: look at the `migrate-job` in the same directory — CNPG + app-owned migrations are a common cause.
+4. Connections that time out: the app may need a network rule. Overwatch's `flows` query shows blocked connections with the pod and the destination. Add the rule under `networkPolicy:` in the app's `values.yaml`, or in the namespace's `cilium-policies/` folder.
 
 ### `Pending`
 
 1. `kubectl describe pod <pod>` — the Events section names the reason (resources, PVC binding, node selector mismatch).
-2. PVC binding failure with iSCSI → the NAS iSCSI target may have gone read-only. Known issue; see parent repo's `project_iscsi_readonly_pattern` memory.
+2. PVC not binding: `kubectl -n <ns> describe pvc <pvc>`. A `local-ssd` volume lives on one node, so its pod can only run there. A `freenas-nfs-csi` volume needs the NAS.
 3. Resource pressure: `kubectl top node`; consider adjusting requests.
 
 ### Chart hook race (ExternalSecret before Job)
@@ -56,11 +57,12 @@ CNPG-backed apps sometimes have a migration Job that depends on an ExternalSecre
 
 ## Escalation
 
-If the rollout is stuck and the commit is known-good, revert the commit. ArgoCD reconciles back to the previous state in seconds.
+If the rollout is stuck and the cause isn't clear, revert the commit with a PR (`main` is locked). ArgoCD reconciles back to the previous state within seconds of the merge.
 
 ```sh
+git switch -c revert/<app> origin/main
 git revert <commit-sha>
-git push
+git push -u origin HEAD && gh pr create --fill
 ```
 
 Then investigate the forward fix in a follow-up PR.

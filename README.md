@@ -18,38 +18,44 @@ flowchart LR
 
   subgraph core["1276-core — hub"]
     ARGO[ArgoCD]
-    CORE_NS["argocd · pki · storage<br/>observability · metallb<br/>envoy-gateway · cluster-ops"]
+    CORE_NS["pki · overwatch · monitoring<br/>platform · storage · cluster-ops"]
     ARGO --- CORE_NS
   end
 
   subgraph dev["1276-dev"]
-    DEV_NS["keycloak · databases<br/>hausparty · kian-coffee<br/>techgarden · wiki"]
+    DEV_NS["keycloak · databases<br/>hausparty · kian-coffee<br/>techgarden · wiki · overwatch"]
   end
 
   subgraph prod["1276-prod"]
-    PROD_NS["keycloak · hausparty<br/>kian-coffee · techgarden<br/>wiki · lizard · pelican"]
+    PROD_NS["keycloak · databases<br/>hausparty · kian-coffee · techgarden<br/>wiki · lizard · garibaldo · pelican"]
   end
 
-  GH -->|webhook| ARGO
+  subgraph prod2["1501-prod — second site"]
+    PROD2_NS["kian-coffee · wiki<br/>lizard · garibaldo"]
+  end
+
+  GH -->|webhook| CF
+  CF -->|cloudflared tunnel| ARGO
+  CF -->|public traffic| prod
   GHCR -.->|image pull| dev
   GHCR -.->|image pull| prod
+  GHCR -.->|image pull| prod2
   ARGO -->|manages| core
   ARGO -->|manages| dev
   ARGO -->|manages| prod
-  CF -.->|cloudflared tunnel| core
-
-  classDef staged stroke-dasharray: 5 5,color:#888
+  ARGO -->|manages| prod2
 ```
 
 **Cluster roles:**
 
 | Cluster      | Role                                                                  |
 | ------------ | --------------------------------------------------------------------- |
-| `1276-core`  | Hub. Runs ArgoCD + all shared-infra Applications.                     |
+| `1276-core`  | Hub. Runs ArgoCD, the internal CA and Overwatch.                      |
 | `1276-dev`   | Dev workloads. First stop for every app change.                       |
 | `1276-prod`  | Primary production. Receives image tags via promotion PR after dev verifies. |
+| `1501-prod`  | Production at a second site. Runs kian.coffee, the wiki and the static sites, and keeps serving them if the first site is down. |
 
-All three clusters are Talos. The `shared/` tree is applied to dev + prod via each ApplicationSet's git generator — cross-cutting operators (cert-manager, external-secrets, CNPG, Dragonfly, kube-state-metrics, democratic-csi) live there once, not per-cluster.
+All four clusters are Talos. The `shared/` tree is applied to every cluster via each ApplicationSet's git generator — cross-cutting operators (external-secrets, CNPG, Dragonfly, reloader, kube-state-metrics, metrics-server) live there once, not per-cluster. Components that need per-cluster values (Cilium, cert-manager, external-dns, the OpenTelemetry collectors) have a folder in each cluster, and most of those build on `kubernetes/bases/`.
 
 ---
 
@@ -59,52 +65,52 @@ All three clusters are Talos. The `shared/` tree is applied to dev + prod via ea
 
 | Area          | Components                                                                                              |
 | ------------- | ------------------------------------------------------------------------------------------------------- |
-| GitOps        | ArgoCD + `argocd-apps` ApplicationSet (self-managed)                                                    |
-| Gateway       | Envoy Gateway (Gateway API), per-cluster Gateway resources                                              |
+| GitOps        | ArgoCD + one ApplicationSet per cluster (self-managed)                                                  |
+| Network       | Cilium (pod network, kube-proxy replacement, default-deny network policies, flow logs through Hubble)   |
+| Gateway       | Envoy Gateway (Gateway API), with an `eg-public` and an `eg-internal` Gateway per cluster               |
 | Load balancer | MetalLB (L2 mode)                                                                                       |
 | DNS           | external-dns → Technitium (internal, RFC 2136 / TSIG) + Cloudflare (public)                             |
-| Tunnel        | cloudflared (public ingress without exposing the home IP)                                               |
-| PKI           | step-ca (root), step-issuer (cert-manager integration), cert-manager                                    |
+| Tunnel        | cloudflared (public ingress and the GitHub webhook, without exposing the home IP)                       |
+| PKI           | cert-manager, with Let's Encrypt for real domains and step-ca (via step-issuer) for internal names      |
 | Secrets       | external-secrets-operator + Bitwarden Secrets Manager                                                   |
-| Storage       | democratic-csi → NAS: NFS (hdd/ssd) + iSCSI (hdd/ssd)                                                    |
+| Storage       | local-path-provisioner (`local-ssd`, node disks) for databases; democratic-csi → NAS over NFS for backups |
 
 ### Data plane
 
 | Operator       | Purpose                                        |
 | -------------- | ---------------------------------------------- |
-| CloudNativePG  | Postgres (hausparty, techgarden, keycloak, Overwatch) |
-| Dragonfly      | Redis-compatible KV (cache, rate-limits)       |
-| MySQL Operator | MariaDB for Pelican                            |
+| CloudNativePG  | Postgres (techgarden, kian-coffee, Keycloak, Pelican, step-ca, Overwatch) |
+| Dragonfly      | Redis-compatible KV (Pelican)                  |
 | MongoDB        | Operator for future apps                       |
 
 ### Observability
 
 | Component                    | Role                                      |
 | ---------------------------- | ----------------------------------------- |
-| OpenTelemetry collectors     | Per-node agent (pod logs, kubelet metrics) + per-cluster collector (scrapes, k8s events); no traces |
+| OpenTelemetry collectors     | Per-node agent (pod logs, network flows, kubelet metrics) + per-cluster collector (scrapes, k8s events); no traces |
 | ClickHouse                   | Telemetry store on a VM outside K8s, behind an OTLP gateway |
 | Overwatch                    | Telemetry UI/API (`1276-core`, dev copy on `1276-dev`) |
 | kube-state-metrics           | Cluster-state metrics, scraped by the cluster collector |
 
 ### Identity
 
-Keycloak (per-cluster deployment for dev + prod), with a Keycloak instance inside `techgarden/` namespace for techgarden.gg SSO.
+Keycloak, one instance each for dev and prod, run by the official operator. Each has four realms: `accounts`, `hausparty`, `kian-coffee` and `techgarden`.
 
 ### Applications
 
 | App             | Environments       | Source repo                          |
 | --------------- | ------------------ | ------------------------------------ |
-| kian-coffee     | dev, prod          | [kian.coffee](https://github.com/techgardencode/kian.coffee) |
-| wiki            | dev, prod          | `projects/wiki`                      |
-| hausparty       | dev, prod          | [hausparty](https://github.com/techgardencode/hausparty) |
-| techgarden-www  | dev, prod          | `projects/techgarden/www`            |
-| techgarden-bff  | dev, prod          | `projects/techgarden/bff`            |
-| techgarden-blog | dev, prod          | `projects/techgarden/blog`           |
-| techgarden-profile | dev, prod       | `projects/techgarden/profile`        |
-| lizard          | prod               | Game server controller (Wings)       |
-| pelican         | prod               | Game server panel                    |
+| kian-coffee     | dev, prod, 1501    | [kian.coffee](https://github.com/TechGardenCode/kian.coffee) |
+| kian-coffee-blog | dev               | [kian-coffee-blog](https://github.com/TechGardenCode/kian-coffee-blog) |
+| wiki            | dev, prod, 1501    | `wiki` (private)                     |
+| hausparty       | dev, prod (switched off) | [hausparty](https://github.com/TechGardenCode/hausparty) |
+| techgarden (web, api) | dev, prod    | `techgarden` (private)               |
+| lizard          | prod, 1501         | [lizard](https://github.com/TechGardenCode/lizard) |
+| garibaldo       | prod, 1501         | [garibaldo](https://github.com/TechGardenCode/garibaldo) |
+| Overwatch       | dev, core          | `overwatch` (private)                |
+| pelican         | prod               | Upstream game server panel           |
 
-> `1276-prod/techgarden/*` is currently excluded from the `1276-prod` ApplicationSet generator (see [`argocd/apps/values.yaml`](kubernetes/clusters/1276-core/argocd/apps/values.yaml)). Manifests exist in-tree and are validated by CI; sync is intentionally deferred.
+> The techgarden repo owns its own deploy manifests. The `techgarden-dev` and `techgarden-prod` ApplicationSets point ArgoCD at the Kustomize overlays there (see [`argocd/apps/values.yaml`](kubernetes/clusters/1276-core/argocd/apps/values.yaml)). This repo keeps its login policy, database and Keycloak realm.
 
 ---
 
@@ -160,6 +166,7 @@ Decisions are documented in [`docs/adr/`](docs/adr/). Highlights:
 - **Separate `core` hub cluster** — ArgoCD and shared-tier infra live on a dedicated cluster so workload cluster failures never take GitOps offline. See [ADR-0006](docs/adr/0006-separate-core-hub-cluster.md).
 - **Model-enforced prod safety gate** — `kian.sh`'s Claude Code tooling blocks direct edits to `kubernetes/clusters/*-prod/**` without verifying dev is Synced+Healthy first. See [ADR-0007](docs/adr/0007-model-as-prod-safety-gate.md).
 - **Reconciling image writer + locked `main`** — image tags follow each app repo's `main` history, prod moves by PR, and `main` requires PR + checks for everyone. See [ADR-0008](docs/adr/0008-reconciling-image-writer.md).
+- **Cilium with default deny** — every app pod starts closed, and each app's allowed connections are written next to its manifests. See [ADR-0009](docs/adr/0009-cilium-default-deny.md).
 
 ---
 
@@ -167,23 +174,28 @@ Decisions are documented in [`docs/adr/`](docs/adr/). Highlights:
 
 ```
 kubernetes/
-├── bootstrap/              # One-time bootstrap (sealed secrets for cluster-access)
+├── bases/                  # Kustomize bases the clusters build on (Cilium policies, cert-manager, external-dns, OTel)
+├── bootstrap/              # ArgoCD's access account, applied once to a new cluster
 └── clusters/
-    ├── shared/             # Cross-cluster operators (cert-manager, CNPG, Dragonfly, etc.)
-    ├── 1276-core/          # Hub cluster — ArgoCD + platform + observability
+    ├── shared/             # Cross-cluster operators (external-secrets, CNPG, Dragonfly, etc.)
+    ├── 1276-core/          # Hub cluster — ArgoCD + PKI + Overwatch
     ├── 1276-dev/           # Dev workloads
-    └── 1276-prod/          # Primary prod workloads
+    ├── 1276-prod/          # Primary prod workloads
+    └── 1501-prod/          # Prod workloads at the second site
 
 helm-charts/
-├── generic-service/        # Standard app chart — deployment, service, HTTPRoute, HPA, ExternalSecret
-└── namespace/              # Namespace bootstrap (NetworkPolicy + RBAC)
+├── generic-service/        # Standard app chart — deployment, service, HTTPRoute, HPA, network policy
+└── namespace/              # Namespace and its labels
 
 ci/
-└── app-registry.yaml       # App name → manifest paths. Consumed by update-image-tag.yml.
+├── app-registry.yaml       # App name → source repo and manifest paths. Read by the writer.
+├── writer.sh               # The image writer, run by update-image-tag.yml
+└── site_check.py           # Fails if 1501-prod depends on the first site
 
 .github/workflows/
-├── validate-and-audit.yml  # Per-cluster kustomize build + helm template on PR + push
-└── update-image-tag.yml    # repository_dispatch handler for image promotions
+├── validate-and-audit.yml  # Builds and checks on PR + push
+├── update-image-tag.yml    # Runs the image writer
+└── dependency-queue-age.yml # Weekly check that Renovate's PRs aren't piling up
 
 docs/
 ├── architecture.md         # Expanded architecture per concern
@@ -191,7 +203,7 @@ docs/
 └── runbooks/               # Operator procedures (links to parent-repo skills)
 
 renovate.json               # Dependency updates (weekdays before 6am)
-scripts/                    # Manual utilities (sealed-secret creation, etc.)
+scripts/                    # Pre-push checks and manual utilities
 ```
 
 ---
@@ -202,8 +214,11 @@ scripts/                    # Manual utilities (sealed-secret creation, etc.)
 
 1. Add directory: `kubernetes/clusters/<cluster>/<namespace>/<app>/`
 2. Drop a `kustomization.yaml` (with `helmCharts:` referencing `helm-charts/generic-service/` or a remote chart) and `values.yaml`
-3. Commit. The ApplicationSet git generator discovers it on next ArgoCD sync.
+3. Set `networkPolicy.enabled: true` and list any connections the app needs beyond its gateway and database.
 4. (Optional) Register in `ci/app-registry.yaml` to enable CI-driven image tag bumps.
+5. Open a PR. Once it merges, the ApplicationSet git generator discovers the app.
+
+Full steps: [add-an-app](docs/runbooks/add-an-app.md).
 
 ### Prod safety gate
 
@@ -214,23 +229,26 @@ scripts/                    # Manual utilities (sealed-secret creation, etc.)
 
 - No plaintext secrets in this repo.
 - External Secrets Operator syncs from Bitwarden Secrets Manager (`ClusterSecretStore`).
-- The one-time bootstrap sealed secret (for initial cluster-access + BSM credentials) lives in `kubernetes/bootstrap/secrets/` and is gitignored.
+- The parent repo's bootstrap playbook puts the first Bitwarden credential on a new cluster. Everything after that comes from Bitwarden.
 
 ### Validation
 
 Every PR runs:
 
-- `kustomize build --enable-helm` for every Application dir in every cluster (matrix over `1276-core`, `1276-dev`, `1276-prod`, `shared`)
+- `kustomize build --enable-helm` for every Application dir in every cluster (`1276-core`, `1276-dev`, `1276-prod`, `1501-prod` and `shared`)
 - `helm template` for both local charts
+- the image writer's self-check (`ci/writer_test.sh`)
+- a check that nothing at `1501-prod` depends on the first site (`ci/site_check.py`)
 
 If main breaks post-merge (e.g. Renovate auto-merge introduces an incompatibility), a GitHub issue is auto-created.
 
 ### Dependency updates (Renovate)
 
-- Schedule: weekday before 6am.
-- Auto-merged: patch Helm bumps, digest/pin updates, and `ghcr.io/techgardencode/*` image digests.
-- Held for review (label `manual-review`): minor/major Helm bumps.
-- Pinned: `keycloak < 25.0.0`, `redis < 1.0.0` (deferred major upgrades).
+- Schedule: weekdays before 6am, for releases at least 7 days old.
+- Auto-merged: patch updates of Helm charts and images, and digest and pin updates, under `1276-dev` and `1276-core`.
+- Held for review (label `manual-review`): everything for prod and `shared/`, every minor or major bump, and Cilium on every cluster.
+- Pinned: `redis < 1.0.0`.
+- Left alone: `ghcr.io/techgardencode/*` images, which the writer manages.
 
 See [`renovate.json`](renovate.json).
 
