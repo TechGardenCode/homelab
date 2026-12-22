@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/wiki"
-  tag: "dab491336582156c744b340c1e83fd3ebff249c8"
+  tag: "9f92156567a3bb12600f1ab9f3e122c892f4b9e5"
 imagePullSecrets:
   - name: ghcr-credentials
 ports:
