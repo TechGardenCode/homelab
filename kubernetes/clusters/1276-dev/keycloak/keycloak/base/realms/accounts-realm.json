@@ -17,8 +17,35 @@
   "failureFactor": 5,
   "sslRequired": "external",
   "rememberMe": true,
-  "ssoSessionIdleTimeoutRememberMe": 86400,
-  "ssoSessionMaxLifespanRememberMe": 604800,
+  "ssoSessionIdleTimeoutRememberMe": 2592000,
+  "ssoSessionMaxLifespanRememberMe": 2592000,
+  "webAuthnPolicyPasswordlessPasskeysEnabled": true,
+  "webAuthnPolicyPasswordlessRpEntityName": "Accounts",
+  "webAuthnPolicyPasswordlessResidentKey": "required",
+  "webAuthnPolicyPasswordlessUserVerificationRequirement": "required",
+  "resetPasswordAllowed": false,
+  "smtpServer": {
+    "host": "smtp.resend.com",
+    "port": "587",
+    "starttls": "true",
+    "ssl": "false",
+    "auth": "true",
+    "user": "resend",
+    "password": "$(env:KC_SMTP_PASSWORD)",
+    "from": "no-reply@mail.techgarden.gg",
+    "fromDisplayName": "Accounts (dev)"
+  },
+  "requiredActions": [
+    {
+      "alias": "webauthn-register-passwordless",
+      "name": "Webauthn Register Passwordless",
+      "providerId": "webauthn-register-passwordless",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 80,
+      "config": {}
+    }
+  ],
   "roles": {
     "realm": [
       {
@@ -28,9 +55,60 @@
       {
         "name": "app-admin",
         "description": "Cross-realm application admin"
+      },
+      {
+        "name": "audiobookshelf",
+        "description": "Audiobookshelf as a normal user"
+      },
+      {
+        "name": "jellyfin",
+        "description": "Reserved for Jellyfin, does nothing yet"
       }
     ]
   },
+  "groups": [
+    {
+      "name": "admins",
+      "realmRoles": [
+        "infra-admin",
+        "app-admin"
+      ]
+    },
+    {
+      "name": "family",
+      "realmRoles": [
+        "audiobookshelf",
+        "jellyfin"
+      ]
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "groups",
+      "description": "The user's roles in this realm, as a flat list",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "groups",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
   "clients": [
     {
       "clientId": "broker-hausparty",
@@ -49,9 +127,14 @@
       "defaultClientScopes": [
         "basic",
         "profile",
-        "email"
+        "email",
+        "groups"
       ],
-      "optionalClientScopes": null
+      "optionalClientScopes": null,
+      "attributes": {
+        "backchannel.logout.url": "https://sso.dev.techgarden.gg/realms/hausparty/protocol/openid-connect/logout/backchannel-logout",
+        "backchannel.logout.session.required": "true"
+      }
     },
     {
       "clientId": "broker-kian-coffee",
@@ -70,9 +153,14 @@
       "defaultClientScopes": [
         "basic",
         "profile",
-        "email"
+        "email",
+        "groups"
       ],
-      "optionalClientScopes": null
+      "optionalClientScopes": null,
+      "attributes": {
+        "backchannel.logout.url": "https://sso.dev.techgarden.gg/realms/kian-coffee/protocol/openid-connect/logout/backchannel-logout",
+        "backchannel.logout.session.required": "true"
+      }
     },
     {
       "clientId": "broker-master",
