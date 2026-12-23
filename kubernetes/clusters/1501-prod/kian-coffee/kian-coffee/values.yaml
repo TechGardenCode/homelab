@@ -1,6 +1,7 @@
 image:
   repository: "ghcr.io/techgardencode/kian.coffee"
   tag: "0970bb0666a4f5e024b429a84e2d01b4a3c5159a"
+automountServiceAccountToken: false
 ports:
   - name: main
     containerPort: 4000
