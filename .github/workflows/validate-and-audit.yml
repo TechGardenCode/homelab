@@ -140,7 +140,7 @@ jobs:
       # oidc-role-idp-mapper on the claim "groups" instead.
       - name: No realm hands a role to every account
         run: |
-          if grep -rn oidc-hardcoded-role-idp-mapper kubernetes/clusters/1276-dev/keycloak; then
+          if grep -rn oidc-hardcoded-role-idp-mapper kubernetes/clusters/; then
             echo "::error::these mappers give their role to every account"
             exit 1
           fi

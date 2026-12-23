@@ -20,11 +20,21 @@ ServerSideApply. In-cluster service is now `keycloak-service:8080` (was `keycloa
          hausparty          api.blog, kian-coffee-web
 ```
 
-- **accounts** (hub) — users (`kian`, `techgardencode`), cross-realm roles (`infra-admin`,
-  `app-admin`), one confidential `broker-<spoke>` client per spoke. Hardened: 14-char
-  password policy, TOTP required, brute-force protection.
-- **spokes** (`hausparty`, `kian-coffee`) — each has an `accounts` IdP (syncMode FORCE) + a
-  hardcoded-role IdP mapper, plus its app clients. No local users.
+- **accounts** (hub) — the people, and one confidential `broker-<spoke>` client per spoke.
+  Roles: `infra-admin` (infrastructure and Overwatch), `app-admin` (hausparty `site_admin`,
+  kian.coffee `blog-writer`), `audiobookshelf`, `jellyfin`. Groups `admins` and `family` hold
+  the usual ones. A user without a role opens nothing. Passkeys are on; "Remember me" keeps a
+  session for 30 days; "Forgot password" is off.
+- **The client scope `groups`** in `accounts` sends a user's roles as a flat list, in the claim
+  `groups` (ID token, access token, userinfo). Give it to every client that has to check a role.
+- **spokes** (`hausparty`, `kian-coffee`) — each has an `accounts` IdP (syncMode FORCE), an IdP
+  mapper that gives its role to users whose claim `groups` contains `app-admin`, and its app
+  clients. No local users. The mappers are still called `hardcoded-…`: the import never deletes,
+  so a new name would have left the old mapper in place, giving its role to everyone.
+- **Signing out:** ending a session in `accounts` ends it in the spokes too (back-channel logout).
+  A spoke refuses that while one of its clients has `frontchannelLogout` on, so keep it off.
+- **New people** get an invite mail (user > Credentials > Credential reset, action "Webauthn
+  Register Passwordless") and never have a password.
 - **master** — admin-console realm. A `broker-master` client exists in `accounts` but master
   has **no** `accounts` IdP, so `broker-master` is currently unused cruft; admin login uses
   the local bootstrap admin.
@@ -54,6 +64,13 @@ ServerSideApply. In-cluster service is now `keycloak-service:8080` (was `keycloa
 → Onboarding a resource server = create `<app>-audience` scope + attach it to each caller's
 default scopes. The `add-keycloak-client` skill emits this template (see §Audience there).
 
+## Admin page
+
+`/admin` and the `master` realm open only from Trusted, Tailscale and the two jump hosts: the
+route `keycloak-admin` with its SecurityPolicy takes every path the sign-in routes don't list.
+**A new realm that people sign in to needs its path on the sign-in routes**, internal and public.
+The `admin` password differs between dev and prod (since 2026-12-23).
+
 ## Config management
 
 - **Source of truth:** realm-JSON seeds in `keycloak/base/realms/*.json`, **per cluster** —
@@ -67,6 +84,8 @@ default scopes. The `add-keycloak-client` skill emits this template (see §Audie
   `adorsys/keycloak-config-cli:6.6.0-26.8.1`, the build for our Keycloak version. An older build
   refuses settings it doesn't know (passkeys) or gets a 403, so the two move together. Stays as the
   drift reconciler — the operator's `KeycloakRealmImport` is create-only and never re-applies.
+- **A PR that only changes the job doesn't run it:** Argo CD doesn't count a hook as out of sync.
+  Start one sync by hand.
 - **The import skips files it has already imported**, by checksum. After a server upgrade the hook
   can also run before the new version is up. So run it once more by hand with the cache off:
   copy the hook job, set `IMPORT_CACHE_ENABLED=false`, and check that it completes.
