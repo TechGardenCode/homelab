@@ -15,6 +15,14 @@ spec:
   hostnames:
     - sso.dev.techgarden.gg
   rules:
-    - backendRefs:
+    # Sign-in only. Everything else, the admin page included, is on the route
+    # keycloak-admin. A new realm that people sign in to needs its path here.
+    - matches:
+        - path: { type: PathPrefix, value: /realms/accounts }
+        - path: { type: PathPrefix, value: /realms/hausparty }
+        - path: { type: PathPrefix, value: /realms/kian-coffee }
+        - path: { type: PathPrefix, value: /realms/techgarden }
+        - path: { type: PathPrefix, value: /resources }
+      backendRefs:
         - name: keycloak-service
           port: 8080
