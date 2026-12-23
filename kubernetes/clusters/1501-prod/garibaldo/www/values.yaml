@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/garibaldo"
-  tag: "16c7113e4ea3211d10d435b69ac48644e72eff70"
+  tag: "72bc82a0544166a3225f393c8a9f3e2b0bf3074f"
 ports:
   - name: main
     containerPort: 80

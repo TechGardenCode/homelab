@@ -1,7 +1,7 @@
 image:
   repository: "ghcr.io/techgardencode/garibaldo"
   # ponytail: bootstrap tag; first CI dispatch pins it to a commit SHA.
-  tag: "16c7113e4ea3211d10d435b69ac48644e72eff70"
+  tag: "72bc82a0544166a3225f393c8a9f3e2b0bf3074f"
 ports:
   - name: main
     containerPort: 80
@@ -21,7 +21,6 @@ httpRoute:
 gateway:
   public:
     enabled: true
-
 # Cilium: in from the gateways only, nothing out.
 networkPolicy:
   enabled: true
