@@ -1,12 +1,10 @@
 name: update-image-tag
 
 # The homelab writer: reconciles every app in ci/app-registry.yaml to the
-# newest built commit on its repo's main (see ci/writer.sh). Dispatches are
-# nudges only; the payload is logged and never used.
+# newest built commit on its repo's main (see ci/writer.sh). App CI starts it
+# with `gh workflow run`, which carries no input.
 
 on:
-  repository_dispatch:
-    types: [update-image]
   push:
     branches: [main]
     paths:
@@ -32,12 +30,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: writer
     steps:
-      - name: Log nudge
-        if: github.event_name == 'repository_dispatch'
-        env:
-          APP: ${{ github.event.client_payload.app }}
-        run: '[[ "$APP" =~ ^[a-z0-9-]+$ ]] && echo "nudge: $APP" || echo "nudge: (invalid app name ignored)"'
-
       - name: Mint writer token
         id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
