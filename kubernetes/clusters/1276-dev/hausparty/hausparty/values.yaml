@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/hausparty"
-  tag: "1d3fdc7db1f5b42851dfe0be302b7c1c372c6b66"
+  tag: "9d7f734beb820f3109bfd7995c89d88728d6ce15"
 imagePullSecrets:
   - name: ghcr-credentials
 ports:
