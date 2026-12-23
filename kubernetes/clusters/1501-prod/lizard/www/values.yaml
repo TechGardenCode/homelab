@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/lizard"
-  tag: "55f14f031cc25ceaf23e7ca1a214e3ea5023d99c"
+  tag: "63c3a055ab3d043a46f2dac1838b04398d1b46db"
 ports:
   - name: main
     containerPort: 80
