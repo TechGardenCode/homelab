@@ -2,6 +2,7 @@ image:
   repository: "ghcr.io/techgardencode/kian-coffee-blog"
   # tag: bot-managed via app-registry.yaml; do not edit by hand
   tag: "ff1357c1d5833663540dca07b01bb26e4abd13da"
+automountServiceAccountToken: false
 ports:
   - name: main
     containerPort: 8080
