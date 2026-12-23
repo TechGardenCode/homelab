@@ -18,6 +18,8 @@ resources:
   - base/externalsecret-realm.yaml
   - base/httproute.yaml
   - base/httproute-internal.yaml
+  - base/httproute-admin.yaml
+  - base/securitypolicy-admin.yaml
   - base/config-cli-job.yaml
 
 configMapGenerator:
