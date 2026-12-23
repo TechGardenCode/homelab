@@ -59,22 +59,19 @@ A new application needs to run on one or more clusters. The app either:
    - **Private app repo:** add it to the writer GitHub App's installation, and to `repositories:` in `update-image-tag.yml`, so the writer can read its history.
    - **Private image:** in the GHCR package settings, grant this repo Read under "Manage Actions access".
 
-7. **Make the app repo's CI nudge the writer** after it pushes an image tagged with the full commit sha. Set the `HOMELAB_DISPATCH_TOKEN` secret in the app repo, then add:
+7. **Make the app repo's CI nudge the writer** after it pushes an image tagged with the full commit sha. Set the `HOMELAB_NUDGE_TOKEN` secret in the app repo, then add:
 
    ```yaml
    - name: Nudge homelab writer
      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-     uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
-     with:
-       token: ${{ secrets.HOMELAB_DISPATCH_TOKEN }}
-       repository: TechGardenCode/homelab
-       event-type: update-image
-       client-payload: '{"app": "<app>"}'
+     env:
+       GH_TOKEN: ${{ secrets.HOMELAB_NUDGE_TOKEN }}
+     run: gh workflow run update-image-tag.yml -R TechGardenCode/homelab --ref main
    ```
 
-   The payload is only logged; the writer decides the tag from history. Without the nudge the 30-minute schedule still picks the image up.
+   The writer decides the tag from history. Without the nudge the 30-minute schedule still picks the image up.
 
-8. **Open a PR.** `main` requires a PR with the `validate-and-audit.yml` checks green. Once the registry change merges, the writer runs and lands the app's newest existing image with no dispatch needed.
+8. **Open a PR.** `main` requires a PR with the `validate-and-audit.yml` checks green. Once the registry change merges, the writer runs and lands the app's newest existing image with no nudge needed.
 
 9. **Wait for ArgoCD.** The ApplicationSet git generator discovers the new directory on next sync (seconds via webhook). The Application will appear in the ArgoCD UI as `<cluster>.<namespace>.<app>`.
 

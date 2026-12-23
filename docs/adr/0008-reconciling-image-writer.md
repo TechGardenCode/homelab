@@ -16,7 +16,7 @@
 
 **One writer that reconciles, not replays.** `update-image-tag.yml` runs `ci/writer.sh`. Every run, for every app in `ci/app-registry.yaml`, it walks the app repo's `main` newest-first and takes the first commit that has an image. Dev is set to that sha; prod follows via a PR.
 
-- **Triggers:** a dispatch from app CI (payload ignored except for logging), a change to the registry, every 30 minutes, or manually. Runs are serialized; a push rejected by a concurrent merge is recomputed from scratch and retried.
+- **Triggers:** a nudge from app CI (`gh workflow run`, no input), a change to the registry, every 30 minutes, or manually. Runs are serialized; a push rejected by a concurrent merge is recomputed from scratch and retried.
 - **Prod:** one PR per app on the stable branch `promote/<app>`, updated in place and closed once prod catches up. Apps with no dev environment are marked `prod: auto` in the registry and written directly.
 - **Identity:** the writer pushes as a GitHub App whose key lives in an Environment restricted to `main`, so only reviewed workflow code can use it.
 - **Locked `main`:** a ruleset requires a PR and green checks for everyone. The writer App is the only bypass. Only the App may create, update or delete `promote/**`.

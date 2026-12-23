@@ -307,13 +307,12 @@ test_promote_failed_push_is_red_and_opens_no_pr() {
   assert_eq "$(grep -cE '^pr (create|edit)' "$T/gh.log")" 0 pr-calls
 }
 
-# --- dispatch payload never reaches the writer ----------------------------
+# --- a nudge carries no input ----------------------------------------------
 
-test_payload_ignored() {
+test_nudge_has_no_input() {
   local wf="$ROOT/.github/workflows/update-image-tag.yml"
-  assert_eq "$(grep -c client_payload "$wf")" 1 workflow-uses
-  grep -qE '^\s+APP: \$\{\{ github\.event\.client_payload\.app \}\}$' "$wf"; assert_eq $? 0 env-entry
-  assert_eq "$(grep -c client_payload "$HERE/writer.sh")" 0 writer-uses
+  assert_eq "$(grep -cE '^  workflow_dispatch: \{\}$' "$wf")" 1 no-inputs
+  assert_eq "$(grep -cE 'repository_dispatch|client_payload|inputs\.' "$wf")" 0 workflow-uses
 }
 
 # --- runner ---------------------------------------------------------------

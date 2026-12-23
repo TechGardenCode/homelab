@@ -1,6 +1,6 @@
 # homelab
 
-GitOps source-of-truth for a multi-cluster Kubernetes homelab. ArgoCD reads this repo, reconciles four Talos clusters, and runs a stack of shared infrastructure (PKI, observability, storage, identity, data) alongside a handful of personal applications. Image promotions flow in automatically via `repository_dispatch` from downstream app repos; prod changes are gated behind a promotion PR.
+GitOps source-of-truth for a multi-cluster Kubernetes homelab. ArgoCD reads this repo, reconciles four Talos clusters, and runs a stack of shared infrastructure (PKI, observability, storage, identity, data) alongside a handful of personal applications. Image promotions flow in automatically when a downstream app repo starts the image writer; prod changes are gated behind a promotion PR.
 
 This repo is the "app of everything" root. The parent IaC repo ([kian.sh](https://github.com/techgardencode/kian.sh), private) handles the layer below this — Proxmox, Ansible, Talos config, DNS.
 
@@ -135,7 +135,7 @@ sequenceDiagram
   Dev->>AR: git push (main)
   AR->>CI: trigger build
   CI->>GHCR: push image :<sha>
-  CI->>W: nudge (repository_dispatch)
+  CI->>W: nudge (workflow_dispatch)
   W->>AR: newest main commit with an image?
   W->>HL: commit — bump dev values.yaml
   W->>HL: open/update promote/<app> PR for prod
