@@ -680,7 +680,7 @@
       "directAccessGrantsEnabled": true,
       "serviceAccountsEnabled": false,
       "publicClient": true,
-      "frontchannelLogout": true,
+      "frontchannelLogout": false,
       "protocol": "openid-connect",
       "attributes": {
         "realm_client": "false",
@@ -1539,10 +1539,12 @@
     {
       "name": "hardcoded-blog-writer",
       "identityProviderAlias": "accounts",
-      "identityProviderMapper": "oidc-hardcoded-role-idp-mapper",
+      "identityProviderMapper": "oidc-role-idp-mapper",
       "config": {
-        "role": "blog-writer",
-        "syncMode": "INHERIT"
+        "syncMode": "INHERIT",
+        "claim": "groups",
+        "claim.value": "app-admin",
+        "role": "blog-writer"
       }
     }
   ],
