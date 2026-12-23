@@ -131,9 +131,23 @@ jobs:
       - name: Nothing at 1501 depends on 1276
         run: python3 ci/site_check.py
 
+  realm-roles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # This mapper gives its role to everyone who has an account. Use
+      # oidc-role-idp-mapper on the claim "groups" instead.
+      - name: No realm hands a role to every account
+        run: |
+          if grep -rn oidc-hardcoded-role-idp-mapper kubernetes/clusters/1276-dev/keycloak; then
+            echo "::error::these mappers give their role to every account"
+            exit 1
+          fi
+
   alert-on-failure:
     runs-on: ubuntu-latest
-    needs: [kustomize-build, shared-build, helm-template, site-dependencies]
+    needs: [kustomize-build, shared-build, helm-template, realm-roles, site-dependencies]
     if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -148,6 +162,6 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               title: `Validation failed on main (${commit})`,
-              body: `## Automated validation failure\n\nCommit: ${context.sha}\nWorkflow run: ${run_url}\n\nKustomize build or Helm template failed after merge to main. Check the workflow run for details.\n\nThis may have been caused by a Renovate auto-merge.`,
+              body: `## Automated validation failure\n\nCommit: ${context.sha}\nWorkflow run: ${run_url}\n\nKustomize build, Helm template or the realm check failed after merge to main. Check the workflow run for details.\n\nThis may have been caused by a Renovate auto-merge.`,
               labels: []
             });
