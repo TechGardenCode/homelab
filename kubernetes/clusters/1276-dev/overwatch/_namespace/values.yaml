@@ -1,1 +1,3 @@
-labels: {}
+# Every pod here already meets the strictest pod rules, so the cluster refuses any that doesn't.
+labels:
+  pod-security.kubernetes.io/enforce: restricted

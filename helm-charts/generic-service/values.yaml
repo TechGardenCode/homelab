@@ -8,6 +8,9 @@ imagePullSecrets: []
 serviceAccount:
   annotations: {}
 
+# false: no Kubernetes API token in the app's pods. Unset: Kubernetes decides (mounted).
+# automountServiceAccountToken: false
+
 podLabels: {}
 podAnnotations: {}
 

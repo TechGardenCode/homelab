@@ -38,6 +38,9 @@ spec:
         {{- include "generic-service.selectorLabels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ include "generic-service.name" . }}
+      {{- if hasKey .Values "automountServiceAccountToken" }}
+      automountServiceAccountToken: {{ .Values.automountServiceAccountToken }}
+      {{- end }}
       enableServiceLinks: false
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
