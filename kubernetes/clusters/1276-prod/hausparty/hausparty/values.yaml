@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/hausparty"
-  tag: "1d3fdc7db1f5b42851dfe0be302b7c1c372c6b66"
+  tag: "9d7f734beb820f3109bfd7995c89d88728d6ce15"
 imagePullSecrets:
   - name: ghcr-credentials
 ports:
@@ -61,7 +61,6 @@ gateway:
   public:
     enabled: true
     tunnelTarget: 9221faf4-41f8-4aa6-9cbc-1b757c2a2c07.cfargotunnel.com
-
 # Cilium: in from the gateways (chart); out to the internet for sign-in and scraping. Database, pooler and Redis:
 # same-namespace rule in ../cilium-policies. Off today (no replicas).
 networkPolicy:
