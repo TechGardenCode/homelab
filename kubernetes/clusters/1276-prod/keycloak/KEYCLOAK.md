@@ -64,8 +64,8 @@ default scopes. The `add-keycloak-client` skill emits this template (see §Audie
   is the *enforced* source of truth. All managed policies = `no-delete` (purely additive/update,
   never prunes — so minimal seeds can't drop Keycloak defaults). **Users are NOT managed**
   (stripped from seeds; they live in the DB + backups). Pinned
-  `adorsys/keycloak-config-cli:6.6.0-26.1.0` — newest adorsys tag (no 26.8-matched tag exists);
-  6.5.1 gets a 403 from 26.8 when it has roles to change, so the two move together. Stays as the
+  `adorsys/keycloak-config-cli:6.6.0-26.8.1`, the build for our Keycloak version. An older build
+  refuses settings it doesn't know (passkeys) or gets a 403, so the two move together. Stays as the
   drift reconciler — the operator's `KeycloakRealmImport` is create-only and never re-applies.
 - **The import skips files it has already imported**, by checksum. After a server upgrade the hook
   can also run before the new version is up. So run it once more by hand with the cache off:
