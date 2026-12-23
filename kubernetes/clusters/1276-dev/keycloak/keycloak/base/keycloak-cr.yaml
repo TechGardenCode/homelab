@@ -86,7 +86,8 @@ spec:
           # BUMP THIS on any change under base/themes/ — it is the pod roll.
           # 2: login emailSentMessage (WS-05 stage-3 finding).
           # 3: homelab login theme (overwatch design kit) for the accounts realm.
-          techgarden.gg/theme-revision: "3"
+          # 4: homelab: plain words on the invite page.
+          techgarden.gg/theme-revision: "4"
       spec:
         containers:
           - name: keycloak
