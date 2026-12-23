@@ -1,0 +1,53 @@
+# Read-only account for the triage worker.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: triage-reader
+  namespace: monitoring
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: triage-reader-token
+  namespace: monitoring
+  annotations:
+    kubernetes.io/service-account.name: triage-reader
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: triage-reader
+rules:
+  - apiGroups: [""]
+    resources: [pods, nodes, namespaces, events, persistentvolumeclaims, persistentvolumes, services]
+    verbs: [get, list]
+  - apiGroups: [apps, batch]
+    resources: ["*"]
+    verbs: [get, list]
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    verbs: [get, list]
+  - apiGroups: [cert-manager.io]
+    resources: [certificates]
+    verbs: [get, list]
+  - apiGroups: [postgresql.cnpg.io]
+    resources: [clusters]
+    verbs: [get, list]
+  - apiGroups: [external-secrets.io]
+    resources: [externalsecrets]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: triage-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: triage-reader
+subjects:
+  - kind: ServiceAccount
+    name: triage-reader
+    namespace: monitoring
