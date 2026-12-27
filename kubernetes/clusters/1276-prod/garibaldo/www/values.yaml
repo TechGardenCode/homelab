@@ -2,6 +2,7 @@ image:
   repository: "ghcr.io/techgardencode/garibaldo"
   # ponytail: bootstrap tag; first CI dispatch pins it to a commit SHA.
   tag: "72bc82a0544166a3225f393c8a9f3e2b0bf3074f"
+automountServiceAccountToken: false
 ports:
   - name: main
     containerPort: 80

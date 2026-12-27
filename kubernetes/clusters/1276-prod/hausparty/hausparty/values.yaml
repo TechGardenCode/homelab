@@ -3,6 +3,7 @@ image:
   tag: "9d7f734beb820f3109bfd7995c89d88728d6ce15"
 imagePullSecrets:
   - name: ghcr-credentials
+automountServiceAccountToken: false
 ports:
   - name: main
     containerPort: 3000
