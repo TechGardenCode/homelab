@@ -23,7 +23,7 @@ spec:
           containers:
             - name: realm-export
               # kubectl, jq, curl and nc come with the image: no downloads at run time.
-              image: alpine/k8s:1.37.4
+              image: alpine/k8s:1.38.0
               command:
                 - /bin/sh
                 - -c
