@@ -1,0 +1,55 @@
+# Throwaway test page: static files, internal gateway only. The private repo
+# TechGardenCode/snapcam builds the image on push. Not in ci/app-registry.yaml:
+# the writer has no access to that repo, so change this tag by hand.
+image:
+  repository: "ghcr.io/techgardencode/snapcam"
+  tag: "5987aa67526de16bcccf8e6ba293c2f442fc060f"
+imagePullSecrets:
+  - name: ghcr-credentials
+automountServiceAccountToken: false
+ports:
+  - name: main
+    containerPort: 8080
+health:
+  path: /
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    memory: 64Mi
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  runAsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+emptyDirs:
+  - name: tmp
+    containerPath: /tmp
+configMaps:
+  - name: nginx
+    mountPath: /etc/nginx/conf.d
+    subPath: default.conf
+    content: |
+      server {
+        listen 8080;
+        root /usr/share/nginx/html;
+        server_tokens off;
+        # Fixes must show up on the next load.
+        add_header Cache-Control "no-cache" always;
+        add_header Permissions-Policy "camera=(self)" always;
+      }
+# No login in front: the page keeps its data after the #, which a redirect drops.
+httpRoute:
+  enabled: true
+  hostname: snapcam.dev.kian.sh
+# Cilium rule: the internal gateway reaches the page. Nothing out.
+networkPolicy:
+  enabled: true
