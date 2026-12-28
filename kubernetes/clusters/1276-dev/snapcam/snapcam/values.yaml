@@ -3,7 +3,7 @@
 # the writer has no access to that repo, so change this tag by hand.
 image:
   repository: "ghcr.io/techgardencode/snapcam"
-  tag: "5987aa67526de16bcccf8e6ba293c2f442fc060f"
+  tag: "2099b840ee3af9faf523e323a8a963489f979d51"
 imagePullSecrets:
   - name: ghcr-credentials
 automountServiceAccountToken: false
