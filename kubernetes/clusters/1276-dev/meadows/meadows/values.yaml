@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/meadows"
-  tag: "7a474eb565fadee6748700ca7637a1d180f74f34"
+  tag: "513fe9036429133d0f6b25ccde0bf18f749d4572"
 imagePullSecrets:
   - name: ghcr-credentials
 automountServiceAccountToken: false
