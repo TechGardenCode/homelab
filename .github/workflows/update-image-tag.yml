@@ -37,7 +37,7 @@ jobs:
           app-id: ${{ vars.WRITER_APP_ID }}
           private-key: ${{ secrets.WRITER_APP_PRIVATE_KEY }}
           owner: TechGardenCode
-          repositories: homelab,wiki,overwatch
+          repositories: homelab,wiki,overwatch,meadows
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
