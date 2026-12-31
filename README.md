@@ -31,7 +31,7 @@ flowchart LR
   end
 
   subgraph prod2["1501-prod — second site"]
-    PROD2_NS["kian-coffee · wiki<br/>lizard · garibaldo"]
+    PROD2_NS["kian-coffee · wiki<br/>lizard · garibaldo · meadows"]
   end
 
   GH -->|webhook| CF
@@ -107,7 +107,7 @@ Keycloak, one instance each for dev and prod, run by the official operator. Each
 | techgarden (web, api) | dev, prod    | `techgarden` (private)               |
 | lizard          | prod, 1501         | [lizard](https://github.com/TechGardenCode/lizard) |
 | garibaldo       | prod, 1501         | [garibaldo](https://github.com/TechGardenCode/garibaldo) |
-| meadows         | dev, prod          | `meadows` (private)                  |
+| meadows         | dev, prod, 1501    | `meadows` (private)                  |
 | Overwatch       | dev, core          | `overwatch` (private)                |
 | pelican         | prod               | Upstream game server panel           |
 

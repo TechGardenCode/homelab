@@ -77,6 +77,8 @@ apps:
         env: dev
       - path: kubernetes/clusters/1276-prod/meadows/meadows/values.yaml
         env: prod
+      - path: kubernetes/clusters/1501-prod/meadows/meadows/values.yaml
+        env: prod
 
   lizard-www:
     repo: TechGardenCode/lizard
