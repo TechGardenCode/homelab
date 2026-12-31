@@ -1,6 +1,6 @@
 image:
   repository: "ghcr.io/techgardencode/wiki"
-  tag: "20196b041b88969fef1ce985fe59b625c9b1c405"
+  tag: "def520c03a52498b4a3ebbb2ad8023ae46f6cfdf"
 imagePullSecrets:
   - name: ghcr-credentials
 automountServiceAccountToken: false
