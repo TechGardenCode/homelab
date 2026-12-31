@@ -71,10 +71,12 @@
     {
       "name": "hardcoded-site_admin",
       "identityProviderAlias": "accounts",
-      "identityProviderMapper": "oidc-hardcoded-role-idp-mapper",
+      "identityProviderMapper": "oidc-role-idp-mapper",
       "config": {
-        "role": "site_admin",
-        "syncMode": "INHERIT"
+        "syncMode": "INHERIT",
+        "claim": "groups",
+        "claim.value": "app-admin",
+        "role": "site_admin"
       }
     }
   ]
