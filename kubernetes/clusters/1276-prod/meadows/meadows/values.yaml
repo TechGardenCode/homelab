@@ -1,0 +1,27 @@
+image:
+  repository: "ghcr.io/techgardencode/meadows"
+  tag: "513fe9036429133d0f6b25ccde0bf18f749d4572"
+imagePullSecrets:
+  - name: ghcr-credentials
+automountServiceAccountToken: false
+ports:
+  - name: main
+    containerPort: 80
+service:
+  type: ClusterIP
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+# Exposure: public, through 1276's Cloudflare tunnel. external-dns makes the record.
+httpRoute:
+  enabled: true
+  hostname: meadows.techgarden.gg
+gateway:
+  public:
+    enabled: true
+# Cilium: in from the gateways only, nothing out.
+networkPolicy:
+  enabled: true

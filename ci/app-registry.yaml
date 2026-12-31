@@ -70,12 +70,13 @@ apps:
       - path: kubernetes/clusters/1276-prod/hausparty/hausparty/values.yaml
         env: prod
 
-  # Dev only for now.
   meadows:
     repo: TechGardenCode/meadows
     paths:
       - path: kubernetes/clusters/1276-dev/meadows/meadows/values.yaml
         env: dev
+      - path: kubernetes/clusters/1276-prod/meadows/meadows/values.yaml
+        env: prod
 
   lizard-www:
     repo: TechGardenCode/lizard
