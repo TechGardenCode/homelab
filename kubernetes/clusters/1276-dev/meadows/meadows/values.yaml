@@ -1,0 +1,24 @@
+image:
+  repository: "ghcr.io/techgardencode/meadows"
+  tag: "7a474eb565fadee6748700ca7637a1d180f74f34"
+imagePullSecrets:
+  - name: ghcr-credentials
+automountServiceAccountToken: false
+ports:
+  - name: main
+    containerPort: 80
+service:
+  type: ClusterIP
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+# Exposure: internal only.
+httpRoute:
+  enabled: true
+  hostname: meadows.dev.techgarden.gg
+# Cilium: in from the gateway only, nothing out.
+networkPolicy:
+  enabled: true
