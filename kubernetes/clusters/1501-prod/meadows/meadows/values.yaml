@@ -1,0 +1,27 @@
+image:
+  repository: "ghcr.io/techgardencode/meadows"
+  tag: "8b162a33edb1500f97cff1310428c21a4bf81bca"
+imagePullSecrets:
+  - name: ghcr-credentials
+automountServiceAccountToken: false
+ports:
+  - name: main
+    containerPort: 80
+service:
+  type: ClusterIP
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+# Exposure: Public via netcup VPS edge proxy, when 1276 is down.
+httpRoute:
+  enabled: true
+  hostname: meadows.techgarden.gg
+gateway:
+  public:
+    enabled: true
+# Cilium: in from the gateways only, nothing out.
+networkPolicy:
+  enabled: true

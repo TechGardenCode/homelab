@@ -15,7 +15,8 @@ resources:
     memory: 32Mi
   limits:
     memory: 64Mi
-# Exposure: public, through 1276's Cloudflare tunnel. external-dns makes the record.
+# Exposure: Public via netcup VPS edge proxy, same as garibaldo. The way
+# back is 1276's Cloudflare tunnel, which still routes this hostname.
 httpRoute:
   enabled: true
   hostname: meadows.techgarden.gg
