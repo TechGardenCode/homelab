@@ -23,11 +23,11 @@ flowchart LR
   end
 
   subgraph dev["1276-dev"]
-    DEV_NS["keycloak · databases<br/>hausparty · kian-coffee<br/>techgarden · wiki · overwatch"]
+    DEV_NS["keycloak · databases<br/>hausparty · kian-coffee<br/>techgarden · wiki · overwatch · meadows"]
   end
 
   subgraph prod["1276-prod"]
-    PROD_NS["keycloak · databases<br/>hausparty · kian-coffee · techgarden<br/>wiki · lizard · garibaldo · pelican"]
+    PROD_NS["keycloak · databases<br/>hausparty · kian-coffee · techgarden<br/>wiki · lizard · garibaldo · pelican · meadows"]
   end
 
   subgraph prod2["1501-prod — second site"]
@@ -107,6 +107,7 @@ Keycloak, one instance each for dev and prod, run by the official operator. Each
 | techgarden (web, api) | dev, prod    | `techgarden` (private)               |
 | lizard          | prod, 1501         | [lizard](https://github.com/TechGardenCode/lizard) |
 | garibaldo       | prod, 1501         | [garibaldo](https://github.com/TechGardenCode/garibaldo) |
+| meadows         | dev, prod          | `meadows` (private)                  |
 | Overwatch       | dev, core          | `overwatch` (private)                |
 | pelican         | prod               | Upstream game server panel           |
 
